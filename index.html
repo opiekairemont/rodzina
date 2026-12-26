@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2f3e46" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Rodowód kulturowy — Feliks → Jan Kanty</title>
   <style>
     :root {
@@ -16,8 +14,6 @@
       --line: #9aa59f;
       --accent: #2f3e46;
       --gold: #b85d19;
-      --ok: #2d6a4f;
-      --warn: #9c6615;
       --border: #d7d2c7;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bot: env(safe-area-inset-bottom, 0px);
@@ -30,13 +26,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      overscroll-behavior: none;
     }
     .app {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
+      min-height: 100dvh;
     }
     header {
       background: var(--accent);
@@ -45,29 +39,18 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      flex-shrink: 0;
+      position: sticky;
+      top: 0;
       z-index: 20;
       box-shadow: 0 2px 8px rgba(0,0,0,.15);
     }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
+    header h1 { margin: 0; font-size: 15px; font-weight: 700; }
     .sub { font-size: 11px; opacity: .85; }
     .toolbar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding-bottom: 2px;
     }
     .toolbar::-webkit-scrollbar { display: none; }
     button {
@@ -81,7 +64,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      touch-action: manipulation;
     }
     button.active { background: var(--gold); border-color: var(--gold); }
     .search-bar {
@@ -91,7 +73,6 @@
       display: flex;
       gap: 8px;
       align-items: center;
-      flex-shrink: 0;
     }
     .search-bar input {
       flex: 1;
@@ -101,43 +82,24 @@
       padding: 0 10px;
       font-size: 13px;
       background: #fff;
-      color: var(--ink);
-    }
-    .legend {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      display: none;
-    }
-    @media (min-width: 900px) {
-      .legend { display: flex; gap: 12px; align-items: center; }
-      header { flex-direction: row; align-items: center; padding: 12px 18px; }
-    }
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 360px;
-      flex: 1;
-      min-height: 0;
-      position: relative;
     }
     .canvas-wrap {
-      position: relative;
+      flex: 1;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px;
+      padding: 12px 12px calc(18px + var(--safe-bot));
       background: radial-gradient(circle at 1px 1px, rgba(47,62,70,.12) 1px, transparent 0);
       background-size: 22px 22px;
     }
     svg {
       display: block;
-      background: rgba(255,253,249,.75);
+      background: rgba(255,253,249,.82);
       border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 6px 20px rgba(0,0,0,.06);
     }
     .edge { fill: none; stroke: var(--line); stroke-width: 1.8; }
     .edge.main { stroke: var(--gold); stroke-width: 3; }
-    .node-card { cursor: pointer; }
     .node-card rect {
       fill: var(--panel);
       stroke: #8c9691;
@@ -145,65 +107,30 @@
       rx: 9;
       ry: 9;
     }
-    .node-card.main rect { stroke: var(--gold); stroke-width: 2.5; fill: #fff9f2; }
-    .node-card.selected rect { stroke: #111; stroke-width: 3; }
-    .node-card.dim { opacity: .28; }
-    .node-gen { font-size: 10px; fill: var(--muted); font-weight: 700; }
-    .node-name { font-size: 12px; font-weight: 700; fill: var(--ink); }
-    .node-dates { font-size: 10.5px; fill: #444; }
-    .status-badge { font-size: 9.5px; font-weight: 600; }
-
-    /* Desktop inspector */
-    aside {
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      padding: 18px;
-      overflow-y: auto;
+    .node-card.main rect {
+      stroke: var(--gold);
+      stroke-width: 2.5;
+      fill: #fff9f2;
     }
-    /* Mobile bottom sheet */
-    @media (max-width: 899px) {
-      .workspace { grid-template-columns: 1fr; }
-      aside {
-        position: fixed;
-        left: 0; right: 0; bottom: 0;
-        max-height: 68dvh;
-        border-left: none;
-        border-top: 1px solid var(--border);
-        border-radius: 16px 16px 0 0;
-        box-shadow: 0 -8px 28px rgba(0,0,0,.18);
-        padding: 10px 16px calc(18px + var(--safe-bot));
-        transform: translateY(calc(100% - 54px));
-        transition: transform .25s ease;
-        z-index: 30;
-      }
-      aside.open { transform: translateY(0); }
-      .sheet-handle {
-        width: 42px; height: 4px; border-radius: 999px;
-        background: #c7c2b7; margin: 2px auto 10px;
-      }
-      .canvas-wrap { padding-bottom: 84px; }
+    .node-card.dim { opacity: .25; }
+    .node-gen { font-size: 11px; fill: var(--accent); font-weight: 700; }
+    .node-name { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
+    .node-meta { font-size: 9.8px; fill: #3f4945; }
+    .node-status { font-size: 9.2px; font-weight: 700; }
+    @media (min-width: 900px) {
+      header { flex-direction: row; align-items: center; padding: 12px 18px; }
     }
-    aside h2 { margin: 0 0 4px; font-size: 16px; color: var(--accent); }
-    .meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .field { margin-bottom: 11px; }
-    .field .k {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px;
-      color: var(--muted); font-weight: 700; margin-bottom: 2px;
-    }
-    .field .v { font-size: 13px; line-height: 1.42; white-space: pre-wrap; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="header-top">
-        <div>
-          <h1>Drzewo: Feliks (góra) → Jan Kanty (dół)</h1>
-          <div class="sub">rodowod_kulturowy_aktualny-v3.xlsx · 27 osób</div>
-        </div>
+      <div>
+        <h1>Drzewo: Feliks (góra) → Jan Kanty (dół)</h1>
+        <div class="sub">rodowod_kulturowy_aktualny-v4.xlsx · 28 osób · dane w kartach SVG</div>
       </div>
       <div class="toolbar">
-        <button id="btnAll" class="active" onclick="setMode('all')">Wszystkie (27)</button>
+        <button id="btnAll" class="active" onclick="setMode('all')">Wszystkie (28)</button>
         <button id="btnMain" onclick="setMode('main')">Oś główna (7)</button>
         <button onclick="zoom(1.18)">+ Zoom</button>
         <button onclick="zoom(0.84)">− Zoom</button>
@@ -213,23 +140,11 @@
     </header>
 
     <div class="search-bar">
-      <input id="searchInput" type="search" placeholder="Szukaj osoby (np. Janusz, Barbara, Wacław, 1846)..." oninput="render()" />
-      <div class="legend">
-        <span><strong style="color:#b85d19">■</strong> Oś główna</span>
-        <span><strong style="color:#8c9691">■</strong> Linie boczne</span>
-      </div>
+      <input id="searchInput" type="search" placeholder="Filtruj na grafie (np. Franciszka, Janusz, Kraków, rzeźba)..." oninput="render()" />
     </div>
 
-    <div class="workspace">
-      <div class="canvas-wrap" id="canvasWrap">
-        <svg id="treeSvg" width="2100" height="980" viewBox="0 0 2100 980" xmlns="http://www.w3.org/2000/svg"></svg>
-      </div>
-      <aside id="inspector" class="open" onclick="toggleSheetOnMobile(event)">
-        <div class="sheet-handle"></div>
-        <h2 id="inspTitle">Wybierz osobę</h2>
-        <div id="inspMeta" class="meta">Dotknij węzła na drzewie.</div>
-        <div id="inspBody"></div>
-      </aside>
+    <div class="canvas-wrap">
+      <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
   </div>
 
@@ -244,13 +159,8 @@
     "lata_zycia": "1815-1850",
     "miejsca": "Słopnice, Chochołów, Kamienica",
     "domeny": "muzyka, pedagogika, działalność niepodległościowa",
-    "dowody": "powstanie chochołowskie 1846, zawód organisty i nauczyciela (żona też organistka), pomnik w Kamienicy",
-    "etos": "służba wspólnocie, opór wobec opresji",
-    "rezonans": "punkt startowy pasma muzycznego i obywatelskiego",
     "status_zrodlowy": "potwierdzone",
-    "kontekst_srodowiska": "Zabór austriacki, środowisko wiejskie/parafialne Podhala",
-    "wezel_przekazu": "Zbieżność zawodowa obojga rodziców (organista + organistka)",
-    "kontra_lub_luka": "Brak zachowanych zapisów nutowych oraz imienia żony"
+    "rezonans": "punkt startowy pasma muzycznego i obywatelskiego"
   },
   {
     "id": "roman_aleksander_1839",
@@ -261,13 +171,8 @@
     "lata_zycia": "1837/1838-1914",
     "miejsca": "Kalwaria, Białka, Zakopane, Mielec, Gorlice, Wiśnicz, Kraków (Dębniki)",
     "domeny": "pedagogika, administracja szkolna, szkolnictwo ludowe i więzienne, publicystyka oświatowa, muzyka",
-    "dowody": "Czas (16.02.1881, nauczyciel starszy w Gorlicach) | Tydzień Polski (18.09.1881, 27 lat stażu: 8 na wsi, 15 w miasteczkach, 4 jako inspektor) | Gwiazdka Cieszyńska (29.10.1881, Projekt uposażenia szkół wiejskich gruntami) | Wędrowiec (10.11.1881, polemika) | Kurjer Warszawski (30.10./11.11.1881, wzmianka o wniosku) | Gazeta Krakowska (7.05.1882, Latarnia dydaktyczna) | Moravská orlice (8.09.1894, opinia o podręczniku Pathy) | Allgemeine Österreichische Gerichtszeitung (21.01.1899, Wiśnicz, X kl. rangi ad personam) | Kuryer Lwowski nr 25 (27.01.1914, nekrolog: zm. w 77. r.ż., pogrzeb w Dębnikach)",
-    "etos": "pragmatyczny reformizm oświatowy, wielostopniowa kariera w oświacie i służbie państwowej, gotowość na spór publiczny",
-    "rezonans": "bezpośrednia kontynuacja pasma pedagogicznego po Janie Kantym i pomost do późniejszego etosu pracy",
     "status_zrodlowy": "potwierdzone źródłowo (rok urodzenia do weryfikacji w metrykach)",
-    "kontekst_srodowiska": "Galicja (zabór austriacki), przejście od szkół ludowych i nadzoru do służby w zakładzie karnym",
-    "wezel_przekazu": "Dziedzictwo pedagogiczno-muzyczne po ojcu Janie Kantym (1815-1850)",
-    "kontra_lub_luka": "Rozbieżność roku urodzenia w nekrologu (77. r.ż. w 1914 -> ok. 1837/1838 vs 1839); pisownia 'Andruszkiewicz' w 1894 r."
+    "rezonans": "bezpośrednia kontynuacja pasma pedagogicznego po Janie Kantym i pomost do późniejszego etosu pracy"
   },
   {
     "id": "roman_emanuel_1862",
@@ -278,13 +183,8 @@
     "lata_zycia": "1862-1924",
     "miejsca": "Lwów (ul. Bourlarda 4, II p.), Kraków, Podhale",
     "domeny": "pisarstwo, ilustracja, dokumentacja historyczna, sądownictwo",
-    "dowody": "Opowiadanie starego górala | rękopis Chochołów 1846 | fotografia portretowa | Nowa Reforma nr 125 (4.06.1902): mianowanie Romana Andrusikiewicza (Rzeszów) na sekretarza rady (VIII kl. rangi) | Karta pocztowa (26.12.1912): adresat Roman Andrusikiewicz, c.k. Radca Sądu Kraj., Lwów, ul. Bourlarda 4, II p. | Karta noworoczna z Krakowa (ok. 1912/1913): podziękowania za współpracę literacką dla pisma (nadawca: Roman Fezely / Fezeky) | Nowa Reforma nr 224 (2.10.1924): nekrolog Romana Andrusikiewicza (ps. Jacek Obrochta), zm. we Lwowie w 61. r.ż., autor tekstów o powstaniu chochołowskim 1846 i „Opowiadania starego górala” (m.in. w „Roli”)",
-    "etos": "ocalanie pamięci lokalnej i rodzinnej, służba publiczna łączona z pisarstwem",
-    "rezonans": "przeskok medium na słowo, rysunek i archiwizację przy stabilnej służbie sądowej",
     "status_zrodlowy": "potwierdzone (weryfikacja żony w toku)",
-    "kontekst_srodowiska": "Galicja, środowisko sądowe i literacko-dokumentacyjne Lwowa i Krakowa",
-    "wezel_przekazu": "Przekaz pamięci rodzinnej o 1846 r., własna praktyka pisarska; syn Romana Aleksandra (1837/1838-1914)",
-    "kontra_lub_luka": "Zmiana medium z muzyki na słowo; zweryfikować odręczny podpis nadawcy karty z Krakowa (Fezely/Fezeky) oraz tytuł pisma"
+    "rezonans": "przeskok medium na słowo, rysunek i archiwizację przy stabilnej służbie sądowej"
   },
   {
     "id": "magdalena_1865",
@@ -295,13 +195,8 @@
     "lata_zycia": "1865-1926",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja, II RP",
-    "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
-    "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o miejscu zamieszkania, zawodzie i ewentualnym nazwisku po mężu"
+    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)"
   },
   {
     "id": "zygmunt_1941",
@@ -312,13 +207,8 @@
     "lata_zycia": "?-1941",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja, II RP, II wojna światowa",
-    "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
-    "kontra_lub_luka": "Luka źródłowa — brak roku urodzenia oraz okoliczności zgonu w 1941 r."
+    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)"
   },
   {
     "id": "zofia_mikulska",
@@ -329,13 +219,8 @@
     "lata_zycia": "?-?",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja, II RP",
-    "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
-    "kontra_lub_luka": "Luka źródłowa — brak dat życia, imienia męża oraz dalszych losów"
+    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)"
   },
   {
     "id": "ludomil_1876",
@@ -346,13 +231,20 @@
     "lata_zycia": "1876-1938",
     "miejsca": "Kraków?",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza; dokumentacja biograficzna córki Barbary Anny Matus z d. Andrusikiewicz",
-    "etos": "do uzupełnienia",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924), ojciec Barbary Anny Matus (1914-1990)",
     "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "kontekst_srodowiska": "Galicja, II RP (środowisko krakowskie)",
-    "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza; żona Franciszka z d. Wanke",
-    "kontra_lub_luka": "Brak potwierdzonego zawodu i pełnych danych metrykalnych (akt urodzenia i zgonu)"
+    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924), ojciec Barbary Anny Matus (1914-1990)"
+  },
+  {
+    "id": "franciszka_andrusikiewicz_1889",
+    "pokolenie": 2,
+    "parentId": "ludomil_1876",
+    "isMainLine": false,
+    "imie_nazwisko": "Franciszka Andrusikiewicz (z d. Wanke)",
+    "lata_zycia": "1889-1972",
+    "miejsca": "Lipnik k. Bielska-Białej, Kraków, Milanówek, Warszawa",
+    "domeny": "opór obyczajowo-językowy, praca domowa, pamięć rodzinna",
+    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
+    "rezonans": "domyka powiązanie z Zofią Mikulską i linią Ludomiła (1876-1938)"
   },
   {
     "id": "tadeusz_1886",
@@ -363,13 +255,8 @@
     "lata_zycia": "1886 lub 1887-1896",
     "miejsca": "do uzupełnienia",
     "domeny": "brak (zgon w dzieciństwie)",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "brak",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja (zabór austriacki)",
-    "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
-    "kontra_lub_luka": "Zgon w wieku ok. 9–10 lat; do potwierdzenia dokładny rok urodzenia (1886 vs 1887)"
+    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)"
   },
   {
     "id": "wanda_1890",
@@ -380,13 +267,8 @@
     "lata_zycia": "1890-1959",
     "miejsca": "Kraków?",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja, II RP, PRL",
-    "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
-    "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i imieniu męża"
+    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”"
   },
   {
     "id": "kazimierz_1891",
@@ -397,13 +279,8 @@
     "lata_zycia": "1891-1942",
     "miejsca": "Kraków, Grudziądz, Lwów, ZSRR",
     "domeny": "służba wojskowa, administracja skarbowa",
-    "dowody": "WBH I.481.A.1386, sprostowanie nazwiska Jan Kędzierski (1928), Pomorska Izba Skarbowa",
-    "etos": "porządek państwowy, służba i obowiązek",
-    "rezonans": "utrzymanie pasma służby",
     "status_zrodlowy": "kwerenda WBH w toku",
-    "kontekst_srodowiska": "I wojna światowa, II RP (administracja), zesłanie w ZSRR",
-    "wezel_przekazu": "Środowisko rodzinne z etosem służby, realia epoki",
-    "kontra_lub_luka": "Brak śladów działalności artystycznej w znanych źródłach"
+    "rezonans": "utrzymanie pasma służby"
   },
   {
     "id": "roman_1893",
@@ -414,13 +291,8 @@
     "lata_zycia": "1893-1902",
     "miejsca": "Kraków?",
     "domeny": "brak (zgon w dzieciństwie)",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "brak",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja",
-    "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
-    "kontra_lub_luka": "Zgon w wieku 9 lat; do uzupełnienia miejsce i przyczyna zgonu w metrykach"
+    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
   },
   {
     "id": "adam_1897",
@@ -431,13 +303,8 @@
     "lata_zycia": "1897-1955",
     "miejsca": "Kraków?",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "Galicja, II RP, PRL",
-    "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
-    "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i losach"
+    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
   },
   {
     "id": "halina_br",
@@ -448,13 +315,8 @@
     "lata_zycia": "?-?",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "do uzupełnienia",
-    "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
-    "kontra_lub_luka": "Luka źródłowa — brak potwierdzonego roku urodzenia, zgonu oraz imienia męża"
+    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”"
   },
   {
     "id": "stanislaw_1907",
@@ -465,13 +327,8 @@
     "lata_zycia": "1907-1992",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "notatki rodzinne Janusza Andrusikiewicza",
-    "etos": "do uzupełnienia",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "II RP, PRL",
-    "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
-    "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i losach"
+    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
   },
   {
     "id": "barbara_matus_1914",
@@ -482,13 +339,8 @@
     "lata_zycia": "1914-1990",
     "miejsca": "Kraków, okolice Warszawy",
     "domeny": "działalność niepodległościowa, publicystyka, historia ruchu ludowego",
-    "dowody": "IPN Kraków (Archiwum Pełne Pamięci), KPBC, spuścizna Stanisława Mierzwy (maszynopis „Powstanie Chochołowskie”), „Na partyzancki poszły bój... 1939–1945” (1968, wyd. III 1976), „Człowiek niezłomny. Władysław Kojder 1902–1945” | egzemplarz rodzinny „Pamiętniki urzędników” (Czytelnik, 1976) – dar Barbary dla Jolanty i rodziny",
-    "etos": "służba wspólnocie, dokumentowanie oporu i pamięci",
-    "rezonans": "siostra stryjeczna Kazimierza (1891-1942), ciotka stryjeczna Jolanty (1929-2010); równoległy nurt pamięci historycznej (m.in. wątek Chochołowa)",
     "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "kontekst_srodowiska": "II RP, okupacja i PRL (BCh/Zielony Krzyż, PSL, więzienie do IV 1956, reaktywacja PSL 1989)",
-    "wezel_przekazu": "Córka Ludomiła Andrusikiewicza (1876-1938, brata „Jacka Obrochty”) i Franciszki z d. Wanke, żona Jerzego Matusa; bezpośrednia relacja z Jolantą",
-    "kontra_lub_luka": "Do domknięcia metryka urodzenia Ludomiła; brak potwierdzenia autorstwa rozdziału w „Pamiętnikach urzędników” (Czytelnik 1976)"
+    "rezonans": "siostra stryjeczna Kazimierza (1891-1942), ciotka stryjeczna Jolanty (1929-2010); równoległy nurt pamięci historycznej (m.in. wątek Chochołowa)"
   },
   {
     "id": "jolanta_1929",
@@ -499,13 +351,8 @@
     "lata_zycia": "1929-2010",
     "miejsca": "Grudziądz, Lwów, ZSRR, Wrocław",
     "domeny": "rzeźba, muzyka",
-    "dowody": "ASP Wrocław (rzeźba), dorobek artystyczny",
-    "etos": "twórcza niezależność po zesłaniu",
-    "rezonans": "powrót pasma muzycznego w połączeniu ze sztuką przestrzenną",
     "status_zrodlowy": "potwierdzone",
-    "kontekst_srodowiska": "Doświadczenie deportacji, następnie powojenna odbudowa Wrocławia i środowisko ASP",
-    "wezel_przekazu": "Domowe tradycje artystyczno-muzyczne, studia na ASP, małżeństwo z architektem Leszkiem Tumanowiczem",
-    "kontra_lub_luka": "Zmiana toru z administracyjno-wojskowego (ojciec) na stricte artystyczny"
+    "rezonans": "powrót pasma muzycznego w połączeniu ze sztuką przestrzenną"
   },
   {
     "id": "janusz_andrusikiewicz_1925",
@@ -516,13 +363,8 @@
     "lata_zycia": "1925-?",
     "miejsca": "Kraków",
     "domeny": "historia, archiwistyka, genealogia",
-    "dowody": "notatki rodzinne, opracowania o Podhalu i powstaniu chochołowskim 1846",
-    "etos": "dokumentowanie pamięci rodzinnej i lokalnej",
-    "rezonans": "kluczowy strażnik archiwum gałęzi Adama; syn Adama (1897-1955)",
     "status_zrodlowy": "potwierdzone (brak daty zgonu)",
-    "kontekst_srodowiska": "II RP, PRL, III RP",
-    "wezel_przekazu": "Syn Adama (1897-1955), ojciec Wacława (ur. 1961) i Tomasza Jakuba (ur. 1966)",
-    "kontra_lub_luka": "Uzupełnić dokładną datę i miejsce zgonu"
+    "rezonans": "kluczowy strażnik archiwum gałęzi Adama; syn Adama (1897-1955)"
   },
   {
     "id": "wieslaw_andrusikiewicz_1926",
@@ -533,13 +375,8 @@
     "lata_zycia": "1926-?",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "II RP, PRL",
-    "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
-    "kontra_lub_luka": "Uzupełnić formę imienia, losy i ewentualne daty"
+    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
   },
   {
     "id": "wladyslaw_andrusikiewicz_1928",
@@ -550,13 +387,8 @@
     "lata_zycia": "1928-?",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "II RP, PRL",
-    "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
-    "kontra_lub_luka": "Uzupełnić formę imienia, losy i ewentualne daty"
+    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
   },
   {
     "id": "alina_ewa_1932",
@@ -567,13 +399,8 @@
     "lata_zycia": "1932-1932",
     "miejsca": "do uzupełnienia",
     "domeny": "brak (zgon w niemowlęctwie)",
-    "dowody": "relacja rodzinna",
-    "etos": "brak",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "II RP",
-    "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
-    "kontra_lub_luka": "Zgon w 1932 r. — do uzupełnienia miejsce pochówku"
+    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
   },
   {
     "id": "daniel_tumanowicz",
@@ -584,13 +411,8 @@
     "lata_zycia": "ur. 1966",
     "miejsca": "Wrocław, Kanada",
     "domeny": "grafika DTP, fotografia, muzyka, pedagogika, technika, genealogia",
-    "dowody": "PTV Echo, oprawa Pałer, Klub Robotów, kwerendy archiwalne",
-    "etos": "samodzielność, dociekliwość u źródeł",
-    "rezonans": "węzeł syntezy wszystkich pasm",
     "status_zrodlowy": "potwierdzone",
-    "kontekst_srodowiska": "Przełom ustrojowy w Polsce, rozwój mediów prywatnych i technologii cyfrowych",
-    "wezel_przekazu": "Dom twórczy (rzeźba + architektura), edukacja DTP w KDA, samodzielna praktyka techniczna",
-    "kontra_lub_luka": "Szerokie rozproszenie dziedzin (media, rzemiosło, opieka, technika) zamiast jednej specjalizacji"
+    "rezonans": "węzeł syntezy wszystkich pasm"
   },
   {
     "id": "waclaw_andrusikiewicz_1961",
@@ -601,13 +423,8 @@
     "lata_zycia": "ur. 1961",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "PRL, III RP",
-    "wezel_przekazu": "Ojciec Karoliny (ur. 1982) i Andrzeja (ur. 1987)",
-    "kontra_lub_luka": "Uzupełnić miejsce zamieszkania, zawód i ewentualne źródła"
+    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)"
   },
   {
     "id": "tomasz_jakub_andrusikiewicz_1966",
@@ -618,13 +435,8 @@
     "lata_zycia": "ur. 1966",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "PRL, III RP",
-    "wezel_przekazu": "Ojciec Katarzyny (ur. 1990)",
-    "kontra_lub_luka": "W notatkach pojawia się też szyk „Jakub Tomasz” — do ujednolicenia"
+    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)"
   },
   {
     "id": "feliks_2014",
@@ -635,13 +447,8 @@
     "lata_zycia": "ur. 2014",
     "miejsca": "Wrocław",
     "domeny": "muzyka, historia (II WŚ), elektronika, sport",
-    "dowody": "praktyka muzyczna, lutowanie, zainteresowania historyczne",
-    "etos": "otwartość i ciekawość świata",
-    "rezonans": "żywe przenikanie pasma muzycznego, historycznego i technicznego",
     "status_zrodlowy": "potwierdzone",
-    "kontekst_srodowiska": "Współczesne środowisko miejskie Wrocławia, dostęp do technologii i edukacji domowej",
-    "wezel_przekazu": "Wspólne projekty z ojcem (lutowanie, quizy, historia), treningi piłkarskie",
-    "kontra_lub_luka": "Wiek szkolny — kierunki i predyspozycje wciąż w fazie kształtowania"
+    "rezonans": "żywe przenikanie pasma muzycznego, historycznego i technicznego"
   },
   {
     "id": "karolina_andrusikiewicz_1982",
@@ -652,13 +459,8 @@
     "lata_zycia": "ur. 1982",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Córka Wacława (ur. 1961), pokolenie Feliksa",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "III RP",
-    "wezel_przekazu": "Gałąź Janusza i Adama",
-    "kontra_lub_luka": "Brak danych o ewentualnym nazwisku po mężu i dalszych losach"
+    "rezonans": "Córka Wacława (ur. 1961), pokolenie Feliksa"
   },
   {
     "id": "andrzej_andrusikiewicz_1987",
@@ -669,13 +471,8 @@
     "lata_zycia": "ur. 1987",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Syn Wacława (ur. 1961), pokolenie Feliksa",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "III RP",
-    "wezel_przekazu": "Gałąź Janusza i Adama",
-    "kontra_lub_luka": "Brak danych o losach i ewentualnym potomstwie"
+    "rezonans": "Syn Wacława (ur. 1961), pokolenie Feliksa"
   },
   {
     "id": "katarzyna_andrusikiewicz_1990",
@@ -686,183 +483,123 @@
     "lata_zycia": "ur. 1990",
     "miejsca": "do uzupełnienia",
     "domeny": "do uzupełnienia",
-    "dowody": "relacja rodzinna",
-    "etos": "do uzupełnienia",
-    "rezonans": "Córka Tomasza Jakuba (ur. 1966), pokolenie Feliksa",
     "status_zrodlowy": "wymaga uzupełnienia",
-    "kontekst_srodowiska": "III RP",
-    "wezel_przekazu": "Gałąź Janusza i Adama",
-    "kontra_lub_luka": "Brak danych o ewentualnym nazwisku po mężu i dalszych losach"
+    "rezonans": "Córka Tomasza Jakuba (ur. 1966), pokolenie Feliksa"
   }
 ];
-    let mode = 'all';
-    let scale = 1;
-    let selectedId = 'feliks_2014';
     const byId = Object.fromEntries(DATA.map(d => [d.id, d]));
-
     const genOrder = [6, 5, 4, 3, 2, 1, 0];
     const genLabels = {
-      6: 'Pok. 6 · Feliks i wnuki Janusza',
-      5: 'Pok. 5 · Daniel i synowie Janusza',
-      4: 'Pok. 4 · Jolanta i dzieci Adama',
-      3: 'Pok. 3 · Kazimierz, rodzeństwo, Barbara',
-      2: 'Pok. 2 · Jacek Obrochta i rodzeństwo',
+      6: 'Pok. 6 · Feliks i wnuki',
+      5: 'Pok. 5 · Daniel i kuzyni',
+      4: 'Pok. 4 · Jolanta i rodzeństwo',
+      3: 'Pok. 3 · Kazimierz i Barbara',
+      2: 'Pok. 2 · Jacek Obrochta i bliscy',
       1: 'Pok. 1 · Roman Aleksander',
-      0: 'Pok. 0 · Jan Kanty (korzeń)'
+      0: 'Pok. 0 · Jan Kanty'
     };
 
-    function setMode(next) {
-      mode = next;
-      document.getElementById('btnAll').classList.toggle('active', mode === 'all');
-      document.getElementById('btnMain').classList.toggle('active', mode === 'main');
+    let mode = 'all', scale = 1, lastW = 1400, lastH = 1220;
+
+    function setMode(m) {
+      mode = m;
+      btnAll.classList.toggle('active', m === 'all');
+      btnMain.classList.toggle('active', m === 'main');
       render();
     }
-
-    function zoom(factor) {
-      scale = Math.max(0.45, Math.min(2.0, scale * factor));
-      applyScale();
-    }
+    function zoom(f) { scale = Math.max(0.45, Math.min(2, scale * f)); applyScale(); }
     function resetZoom() { scale = 1; applyScale(); }
     function applyScale() {
-      const svg = document.getElementById('treeSvg');
-      svg.style.width = (2100 * scale) + 'px';
-      svg.style.height = (980 * scale) + 'px';
+      treeSvg.style.width = (lastW * scale) + 'px';
+      treeSvg.style.height = (lastH * scale) + 'px';
     }
 
-    function toggleSheetOnMobile(e) {
-      if (window.innerWidth >= 900) return;
-      if (e.target.closest('.sheet-handle') || e.target.id === 'inspTitle') {
-        document.getElementById('inspector').classList.toggle('open');
-      }
+    function clipText(str, max) {
+      const s = String(str || '');
+      return s.length > max ? s.slice(0, max - 1) + '…' : s;
+    }
+
+    function addText(parent, x, y, cls, text, fill) {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', x);
+      t.setAttribute('y', y);
+      if (cls) t.setAttribute('class', cls);
+      if (fill) t.setAttribute('fill', fill);
+      t.textContent = text;
+      parent.appendChild(t);
     }
 
     function render() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const svg = document.getElementById('treeSvg');
-      svg.innerHTML = '';
-
+      const q = (searchInput.value || '').trim().toLowerCase();
       const nodes = mode === 'main' ? DATA.filter(d => d.isMainLine) : DATA;
-      const visibleIds = new Set(nodes.map(d => d.id));
+      const vis = new Set(nodes.map(d => d.id));
 
-      const cardW = 192, cardH = 66, rowGap = 132, topPad = 44, leftPad = 215;
-      const maxGroup = Math.max(...genOrder.map(g => nodes.filter(d => d.pokolenie === g).length), 1);
-      const totalW = Math.max(1400, leftPad + maxGroup * (cardW + 24) + 40);
-      svg.setAttribute('viewBox', `0 0 ${totalW} 980`);
-      svg.style.width = (totalW * scale) + 'px';
-      svg.style.height = (980 * scale) + 'px';
+      const cardW = 224, cardH = 104, rowGap = 166, topPad = 44, leftPad = 175;
+      const maxG = Math.max(...genOrder.map(g => nodes.filter(d => d.pokolenie === g).length), 1);
+      lastW = Math.max(1280, leftPad + maxG * (cardW + 22) + 30);
+      lastH = topPad + genOrder.length * rowGap + 24;
 
-      const positions = {};
+      treeSvg.setAttribute('viewBox', `0 0 ${lastW} ${lastH}`);
+      applyScale();
+      treeSvg.innerHTML = '';
 
-      genOrder.forEach((g, rowIdx) => {
-        const group = nodes.filter(d => d.pokolenie === g);
-        group.sort((a, b) => (b.isMainLine ? 1 : 0) - (a.isMainLine ? 1 : 0) || a.imie_nazwisko.localeCompare(b.imie_nazwisko, 'pl'));
-        const y = topPad + rowIdx * rowGap;
+      const pos = {};
+      genOrder.forEach((g, r) => {
+        const grp = nodes
+          .filter(d => d.pokolenie === g)
+          .sort((a, b) => (b.isMainLine ? 1 : 0) - (a.isMainLine ? 1 : 0) || a.imie_nazwisko.localeCompare(b.imie_nazwisko, 'pl'));
+        const y = topPad + r * rowGap;
+        addText(treeSvg, 14, y + cardH / 2 + 4, 'node-gen', genLabels[g] || ('Pok. ' + g));
 
-        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        lbl.setAttribute('x', 14);
-        lbl.setAttribute('y', y + cardH / 2 + 4);
-        lbl.setAttribute('class', 'node-gen');
-        lbl.textContent = genLabels[g] || ('Pok. ' + g);
-        svg.appendChild(lbl);
-
-        const usableW = totalW - leftPad - 24;
-        const n = group.length;
-        group.forEach((person, i) => {
-          const step = usableW / Math.max(n, 1);
-          const x = leftPad + i * step + (step - cardW) / 2;
-          positions[person.id] = { x, y };
-        });
+        const step = (lastW - leftPad - 20) / Math.max(grp.length, 1);
+        grp.forEach((p, i) => pos[p.id] = { x: leftPad + i * step + (step - cardW) / 2, y });
       });
 
-      nodes.forEach(person => {
-        if (!person.parentId || !visibleIds.has(person.parentId)) return;
-        const pPos = positions[person.parentId], cPos = positions[person.id];
-        if (!pPos || !cPos) return;
-        const x1 = pPos.x + cardW / 2, y1 = pPos.y;
-        const x2 = cPos.x + cardW / 2, y2 = cPos.y + cardH;
-        const midY = (y1 + y2) / 2;
+      nodes.forEach(p => {
+        if (!p.parentId || !vis.has(p.parentId) || !pos[p.parentId] || !pos[p.id]) return;
+        const x1 = pos[p.parentId].x + cardW / 2, y1 = pos[p.parentId].y;
+        const x2 = pos[p.id].x + cardW / 2, y2 = pos[p.id].y + cardH;
+        const mid = (y1 + y2) / 2;
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
-        path.setAttribute('class', (person.isMainLine && byId[person.parentId]?.isMainLine) ? 'edge main' : 'edge');
-        svg.appendChild(path);
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`);
+        path.setAttribute('class', (p.isMainLine && byId[p.parentId]?.isMainLine) ? 'edge main' : 'edge');
+        treeSvg.appendChild(path);
       });
 
-      nodes.forEach(person => {
-        const pos = positions[person.id];
-        if (!pos) return;
-        const hay = `${person.imie_nazwisko} ${person.lata_zycia} ${person.miejsca} ${person.domeny} ${person.dowody}`.toLowerCase();
-        const dimmed = q && !hay.includes(q);
-
+      nodes.forEach(p => {
+        const c = pos[p.id];
+        if (!c) return;
+        const dim = q && !`${p.imie_nazwisko} ${p.lata_zycia} ${p.miejsca} ${p.domeny} ${p.rezonans}`.toLowerCase().includes(q);
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', `node-card ${person.isMainLine ? 'main' : ''} ${person.id === selectedId ? 'selected' : ''} ${dimmed ? 'dim' : ''}`);
-        g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
-        g.onclick = () => {
-          selectedId = person.id;
-          render();
-          showDetails(person);
-          if (window.innerWidth < 900) document.getElementById('inspector').classList.add('open');
-        };
+        g.setAttribute('class', `node-card ${p.isMainLine ? 'main' : ''} ${dim ? 'dim' : ''}`);
+        g.setAttribute('transform', `translate(${c.x},${c.y})`);
 
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('width', cardW); rect.setAttribute('height', cardH);
+        rect.setAttribute('width', cardW);
+        rect.setAttribute('height', cardH);
         g.appendChild(rect);
 
-        const shortName = person.imie_nazwisko.length > 27 ? person.imie_nazwisko.slice(0, 26) + '…' : person.imie_nazwisko;
-        const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tName.setAttribute('x', 10); tName.setAttribute('y', 22); tName.setAttribute('class', 'node-name');
-        tName.textContent = shortName;
-        g.appendChild(tName);
+        const ok = p.status_zrodlowy.startsWith('potwierdzone');
+        addText(g, 10, 19, 'node-name', clipText(p.imie_nazwisko, 31));
+        addText(g, 10, 35, 'node-meta', 'Lata: ' + clipText(p.lata_zycia, 28));
+        addText(g, 10, 51, 'node-meta', 'Miejsca: ' + clipText(p.miejsca, 27));
+        addText(g, 10, 67, 'node-meta', 'Domeny: ' + clipText(p.domeny, 27));
+        addText(g, 10, 83, 'node-meta', 'Rola: ' + clipText(p.rezonans, 29));
+        addText(g, 10, 97, 'node-status', ok ? '● potwierdzone' : '◐ do weryfikacji', ok ? '#2d6a4f' : '#9c6615');
 
-        const tDates = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tDates.setAttribute('x', 10); tDates.setAttribute('y', 40); tDates.setAttribute('class', 'node-dates');
-        tDates.textContent = person.lata_zycia;
-        g.appendChild(tDates);
-
-        const isOk = person.status_zrodlowy.startsWith('potwierdzone');
-        const tStatus = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tStatus.setAttribute('x', 10); tStatus.setAttribute('y', 56); tStatus.setAttribute('class', 'status-badge');
-        tStatus.setAttribute('fill', isOk ? '#2d6a4f' : '#9c6615');
-        tStatus.textContent = isOk ? '● potwierdzone' : '◐ do weryfikacji';
-        g.appendChild(tStatus);
-
-        svg.appendChild(g);
+        treeSvg.appendChild(g);
       });
-    }
-
-    function showDetails(person) {
-      document.getElementById('inspTitle').textContent = person.imie_nazwisko;
-      document.getElementById('inspMeta').textContent = `Pokolenie ${person.pokolenie} · ${person.lata_zycia} · ID: ${person.id}`;
-      const fields = [
-        ['Status źródłowy', person.status_zrodlowy],
-        ['Miejsca', person.miejsca],
-        ['Domeny', person.domeny],
-        ['Etos', person.etos],
-        ['Rezonans / relacja', person.rezonans],
-        ['Węzeł przekazu', person.wezel_przekazu],
-        ['Dowody / źródła', person.dowody],
-        ['Kontra lub luka', person.kontra_lub_luka],
-      ];
-      document.getElementById('inspBody').innerHTML = fields.map(([k, v]) =>
-        `<div class="field"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`
-      ).join('');
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function downloadSVG() {
-      const svg = document.getElementById('treeSvg');
-      const source = new XMLSerializer().serializeToString(svg);
-      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      const blob = new Blob([new XMLSerializer().serializeToString(treeSvg)], { type: 'image/svg+xml;charset=utf-8' });
       const a = document.createElement('a');
-      a.href = url; a.download = 'rodowod_kulturowy_v3_drzewo.svg'; a.click();
-      URL.revokeObjectURL(url);
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rodowod_kulturowy_v4_drzewo_info.svg';
+      a.click();
     }
 
     render();
-    showDetails(byId[selectedId] || DATA[0]);
   </script>
 </body>
 </html>
