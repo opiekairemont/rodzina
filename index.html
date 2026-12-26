@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2f3e46" />
-  <title>Rodowód kulturowy — Feliks → Jan Kanty</title>
+  <title>Rodowód kulturowy v6 — Feliks &amp; Maja (góra) → Jan Kanty (dół)</title>
   <style>
     :root {
       --bg: #f4f1ea;
@@ -27,11 +27,7 @@
       background: var(--bg);
       color: var(--ink);
     }
-    .app {
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-    }
+    .app { display: flex; flex-direction: column; min-height: 100dvh; }
     header {
       background: var(--accent);
       color: #fff;
@@ -46,12 +42,7 @@
     }
     header h1 { margin: 0; font-size: 15px; font-weight: 700; }
     .sub { font-size: 11px; opacity: .85; }
-    .toolbar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .toolbar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .toolbar::-webkit-scrollbar { display: none; }
     button {
       flex: 0 0 auto;
@@ -100,18 +91,8 @@
     }
     .edge { fill: none; stroke: var(--line); stroke-width: 1.8; }
     .edge.main { stroke: var(--gold); stroke-width: 3; }
-    .node-card rect {
-      fill: var(--panel);
-      stroke: #8c9691;
-      stroke-width: 1.5;
-      rx: 9;
-      ry: 9;
-    }
-    .node-card.main rect {
-      stroke: var(--gold);
-      stroke-width: 2.5;
-      fill: #fff9f2;
-    }
+    .node-card rect { fill: var(--panel); stroke: #8c9691; stroke-width: 1.5; rx: 9; ry: 9; }
+    .node-card.main rect { stroke: var(--gold); stroke-width: 2.5; fill: #fff9f2; }
     .node-card.dim { opacity: .25; }
     .node-gen { font-size: 11px; fill: var(--accent); font-weight: 700; }
     .node-name { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
@@ -126,11 +107,11 @@
   <div class="app">
     <header>
       <div>
-        <h1>Drzewo: Feliks (góra) → Jan Kanty (dół)</h1>
-        <div class="sub">rodowod_kulturowy_aktualny-v4.xlsx · 28 osób · dane w kartach SVG</div>
+        <h1>Drzewo v6: Feliks &amp; Maja (góra) → Jan Kanty (dół)</h1>
+        <div class="sub">rodowod_kulturowy_aktualny-v6.xlsx · 34 osoby · dane w kartach SVG</div>
       </div>
       <div class="toolbar">
-        <button id="btnAll" class="active" onclick="setMode('all')">Wszystkie (28)</button>
+        <button id="btnAll" class="active" onclick="setMode('all')">Wszystkie (34)</button>
         <button id="btnMain" onclick="setMode('main')">Oś główna (7)</button>
         <button onclick="zoom(1.18)">+ Zoom</button>
         <button onclick="zoom(0.84)">− Zoom</button>
@@ -138,16 +119,13 @@
         <button onclick="downloadSVG()">SVG</button>
       </div>
     </header>
-
     <div class="search-bar">
-      <input id="searchInput" type="search" placeholder="Filtruj na grafie (np. Franciszka, Janusz, Kraków, rzeźba)..." oninput="render()" />
+      <input id="searchInput" type="search" placeholder="Filtruj na grafie (np. Maja Tara, Feliks, Rafał, Soraja, Noemi, Mali)..." oninput="render()" />
     </div>
-
     <div class="canvas-wrap">
       <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
   </div>
-
   <script>
     const DATA = [
   {
@@ -415,6 +393,30 @@
     "rezonans": "węzeł syntezy wszystkich pasm"
   },
   {
+    "id": "rafal_tumanowicz_1952",
+    "pokolenie": 5,
+    "parentId": "jolanta_1929",
+    "isMainLine": false,
+    "imie_nazwisko": "Rafał Tumanowicz",
+    "lata_zycia": "1952-",
+    "miejsca": "do uzupełnienia",
+    "domeny": "sztuki plastyczne, muzyka, historia rodziny, tradycja rękopiśmienna",
+    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+    "rezonans": "syn Jolanty (1929-2010), brat Daniela; kontynuator pasma plastycznego i muzycznego oraz strażnik rękopisu"
+  },
+  {
+    "id": "krzysztof_tumanowicz_1951",
+    "pokolenie": 5,
+    "parentId": "jolanta_1929",
+    "isMainLine": false,
+    "imie_nazwisko": "Krzysztof Tumanowicz",
+    "lata_zycia": "1951/1952-?",
+    "miejsca": "Polska, Afryka, Kanada",
+    "domeny": "weterynaria, muzyka, fotografia",
+    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
+    "rezonans": "syn Jolanty (1929-2010), brat Daniela; łączy pasmo przyrodniczo-zawodowe z muzyką i fotografią"
+  },
+  {
     "id": "waclaw_andrusikiewicz_1961",
     "pokolenie": 5,
     "parentId": "janusz_andrusikiewicz_1925",
@@ -439,16 +441,64 @@
     "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)"
   },
   {
+    "id": "maja_tara_tumanowicz_2012",
+    "pokolenie": 6,
+    "parentId": "daniel_tumanowicz",
+    "isMainLine": false,
+    "imie_nazwisko": "Maja Tara Tumanowicz",
+    "lata_zycia": "ur. 17.08.2012",
+    "miejsca": "Wrocław",
+    "domeny": "zoologia, muzyka, sztuki plastyczne",
+    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+    "rezonans": "córka Daniela Tumanowicza, siostra Feliksa; łączy pasmo przyrodnicze, muzyczne i plastyczne rodziny"
+  },
+  {
     "id": "feliks_2014",
     "pokolenie": 6,
     "parentId": "daniel_tumanowicz",
     "isMainLine": true,
     "imie_nazwisko": "Feliks Tumanowicz",
-    "lata_zycia": "ur. 2014",
+    "lata_zycia": "ur. 1.09.2014",
     "miejsca": "Wrocław",
     "domeny": "muzyka, historia (II WŚ), elektronika, sport",
     "status_zrodlowy": "potwierdzone",
     "rezonans": "żywe przenikanie pasma muzycznego, historycznego i technicznego"
+  },
+  {
+    "id": "soraja_anna_tumanowicz_1983",
+    "pokolenie": 6,
+    "parentId": "rafal_tumanowicz_1952",
+    "isMainLine": false,
+    "imie_nazwisko": "Soraja Anna Tumanowicz",
+    "lata_zycia": "ur. 26 stycznia 1983",
+    "miejsca": "do uzupełnienia",
+    "domeny": "nauki przyrodnicze / hodowla zwierząt (doktorat)",
+    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+    "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); pasmo naukowe i przyrodnicze"
+  },
+  {
+    "id": "noemi_tumanowicz_198x",
+    "pokolenie": 6,
+    "parentId": "rafal_tumanowicz_1952",
+    "isMainLine": false,
+    "imie_nazwisko": "Noemi Tumanowicz",
+    "lata_zycia": "ur. 198?",
+    "miejsca": "do uzupełnienia",
+    "domeny": "architektura, muzyka",
+    "status_zrodlowy": "wymaga uzupełnienia",
+    "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); łączy architekturę i muzykę"
+  },
+  {
+    "id": "mali_tumanowicz_2009",
+    "pokolenie": 6,
+    "parentId": "krzysztof_tumanowicz_1951",
+    "isMainLine": false,
+    "imie_nazwisko": "Mali Tumanowicz",
+    "lata_zycia": "ur. 2009",
+    "miejsca": "do uzupełnienia",
+    "domeny": "do uzupełnienia",
+    "status_zrodlowy": "wymaga uzupełnienia",
+    "rezonans": "córka Krzysztofa, wnuczka Jolanty (1929-2010); rówieśnicze pokolenie Feliksa"
   },
   {
     "id": "karolina_andrusikiewicz_1982",
@@ -490,8 +540,8 @@
     const byId = Object.fromEntries(DATA.map(d => [d.id, d]));
     const genOrder = [6, 5, 4, 3, 2, 1, 0];
     const genLabels = {
-      6: 'Pok. 6 · Feliks i wnuki',
-      5: 'Pok. 5 · Daniel i kuzyni',
+      6: 'Pok. 6 · Maja Tara, Feliks, Soraja i inni',
+      5: 'Pok. 5 · Daniel, Rafał, Krzysztof i kuzyni',
       4: 'Pok. 4 · Jolanta i rodzeństwo',
       3: 'Pok. 3 · Kazimierz i Barbara',
       2: 'Pok. 2 · Jacek Obrochta i bliscy',
@@ -513,32 +563,22 @@
       treeSvg.style.width = (lastW * scale) + 'px';
       treeSvg.style.height = (lastH * scale) + 'px';
     }
-
-    function clipText(str, max) {
-      const s = String(str || '');
-      return s.length > max ? s.slice(0, max - 1) + '…' : s;
-    }
-
+    function clipText(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
     function addText(parent, x, y, cls, text, fill) {
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      t.setAttribute('x', x);
-      t.setAttribute('y', y);
+      t.setAttribute('x', x); t.setAttribute('y', y);
       if (cls) t.setAttribute('class', cls);
       if (fill) t.setAttribute('fill', fill);
-      t.textContent = text;
-      parent.appendChild(t);
+      t.textContent = text; parent.appendChild(t);
     }
-
     function render() {
       const q = (searchInput.value || '').trim().toLowerCase();
       const nodes = mode === 'main' ? DATA.filter(d => d.isMainLine) : DATA;
       const vis = new Set(nodes.map(d => d.id));
-
-      const cardW = 224, cardH = 104, rowGap = 166, topPad = 44, leftPad = 175;
+      const cardW = 224, cardH = 104, rowGap = 166, topPad = 44, leftPad = 215;
       const maxG = Math.max(...genOrder.map(g => nodes.filter(d => d.pokolenie === g).length), 1);
-      lastW = Math.max(1280, leftPad + maxG * (cardW + 22) + 30);
+      lastW = Math.max(1380, leftPad + maxG * (cardW + 20) + 30);
       lastH = topPad + genOrder.length * rowGap + 24;
-
       treeSvg.setAttribute('viewBox', `0 0 ${lastW} ${lastH}`);
       applyScale();
       treeSvg.innerHTML = '';
@@ -550,7 +590,6 @@
           .sort((a, b) => (b.isMainLine ? 1 : 0) - (a.isMainLine ? 1 : 0) || a.imie_nazwisko.localeCompare(b.imie_nazwisko, 'pl'));
         const y = topPad + r * rowGap;
         addText(treeSvg, 14, y + cardH / 2 + 4, 'node-gen', genLabels[g] || ('Pok. ' + g));
-
         const step = (lastW - leftPad - 20) / Math.max(grp.length, 1);
         grp.forEach((p, i) => pos[p.id] = { x: leftPad + i * step + (step - cardW) / 2, y });
       });
@@ -567,26 +606,20 @@
       });
 
       nodes.forEach(p => {
-        const c = pos[p.id];
-        if (!c) return;
+        const c = pos[p.id]; if (!c) return;
         const dim = q && !`${p.imie_nazwisko} ${p.lata_zycia} ${p.miejsca} ${p.domeny} ${p.rezonans}`.toLowerCase().includes(q);
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', `node-card ${p.isMainLine ? 'main' : ''} ${dim ? 'dim' : ''}`);
         g.setAttribute('transform', `translate(${c.x},${c.y})`);
-
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('width', cardW);
-        rect.setAttribute('height', cardH);
-        g.appendChild(rect);
-
-        const ok = p.status_zrodlowy.startsWith('potwierdzone');
+        rect.setAttribute('width', cardW); rect.setAttribute('height', cardH); g.appendChild(rect);
+        const ok = p.status_zrodlowy.includes('potwierdzone');
         addText(g, 10, 19, 'node-name', clipText(p.imie_nazwisko, 31));
         addText(g, 10, 35, 'node-meta', 'Lata: ' + clipText(p.lata_zycia, 28));
         addText(g, 10, 51, 'node-meta', 'Miejsca: ' + clipText(p.miejsca, 27));
         addText(g, 10, 67, 'node-meta', 'Domeny: ' + clipText(p.domeny, 27));
         addText(g, 10, 83, 'node-meta', 'Rola: ' + clipText(p.rezonans, 29));
         addText(g, 10, 97, 'node-status', ok ? '● potwierdzone' : '◐ do weryfikacji', ok ? '#2d6a4f' : '#9c6615');
-
         treeSvg.appendChild(g);
       });
     }
@@ -595,7 +628,7 @@
       const blob = new Blob([new XMLSerializer().serializeToString(treeSvg)], { type: 'image/svg+xml;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'rodowod_kulturowy_v4_drzewo_info.svg';
+      a.download = 'rodowod_kulturowy_v6_drzewo_info.svg';
       a.click();
     }
 
