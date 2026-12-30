@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2f3e46" />
-  <title>Rodowód kulturowy v6 — Feliks &amp; Maja (góra) → Jan Kanty (dół)</title>
+  <title>Rodowód kulturowy v7 — Feliks &amp; Maja (góra) → Jan Kanty (dół)</title>
   <style>
     :root {
       --bg: #f4f1ea;
@@ -27,6 +27,84 @@
       background: var(--bg);
       color: var(--ink);
     }
+
+    /* Ekran wyboru urządzenia po otwarciu */
+    .device-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 20% 20%, rgba(184,93,25,.12), transparent 45%),
+                  linear-gradient(160deg, #263840 0%, #2f3e46 58%, #1d282e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .device-gate.hidden { display: none; }
+    .device-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.35);
+    }
+    .device-card .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .device-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    .device-card p {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .device-choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 520px) {
+      .device-choices { grid-template-columns: 1fr 1fr; }
+    }
+    .device-btn {
+      text-align: left;
+      padding: 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .device-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 20px rgba(184,93,25,.14);
+    }
+    .device-btn strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .device-btn span {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
     .app { display: flex; flex-direction: column; min-height: 100dvh; }
     header {
       background: var(--accent);
@@ -44,7 +122,7 @@
     .sub { font-size: 11px; opacity: .85; }
     .toolbar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .toolbar::-webkit-scrollbar { display: none; }
-    button {
+    button.tool-btn {
       flex: 0 0 auto;
       min-height: 36px;
       padding: 0 11px;
@@ -56,7 +134,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button.active { background: var(--gold); border-color: var(--gold); }
+    button.tool-btn.active { background: var(--gold); border-color: var(--gold); }
+
     .search-bar {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
@@ -73,6 +152,13 @@
       padding: 0 10px;
       font-size: 13px;
       background: #fff;
+    }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
     }
     .canvas-wrap {
       flex: 1;
@@ -91,465 +177,857 @@
     }
     .edge { fill: none; stroke: var(--line); stroke-width: 1.8; }
     .edge.main { stroke: var(--gold); stroke-width: 3; }
+    .node-card { cursor: default; }
+    .app.desktop-mode .node-card { cursor: pointer; }
     .node-card rect { fill: var(--panel); stroke: #8c9691; stroke-width: 1.5; rx: 9; ry: 9; }
     .node-card.main rect { stroke: var(--gold); stroke-width: 2.5; fill: #fff9f2; }
+    .node-card.selected rect { stroke: #1d4ed8; stroke-width: 3; fill: #eef4ff; }
     .node-card.dim { opacity: .25; }
+    .spouse-divider { stroke: #d7d2c7; stroke-width: 1; stroke-dasharray: 3,2; }
     .node-gen { font-size: 11px; fill: var(--accent); font-weight: 700; }
     .node-name { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
-    .node-meta { font-size: 9.8px; fill: #3f4945; }
-    .node-status { font-size: 9.2px; font-weight: 700; }
+    .node-meta { font-size: 9.7px; fill: #3f4945; }
+    .node-spouse { font-size: 9.6px; font-weight: 600; fill: #5c4033; }
+    .node-spouse-meta { font-size: 9.2px; fill: #6c584c; }
+    .node-status { font-size: 9.1px; font-weight: 700; }
+
+    /* Panel boczny — aktywny wyłącznie w trybie komputerowym */
+    .side-drawer {
+      display: none;
+      width: 390px;
+      max-width: 45vw;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      box-shadow: -6px 0 24px rgba(0,0,0,.08);
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .app.desktop-mode .side-drawer.open { display: flex; }
+    .drawer-head {
+      background: #263840;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 14px; }
+    .drawer-close {
+      background: rgba(255,255,255,.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .drawer-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .drawer-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efeae0;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .drawer-spouse-box {
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff9f2;
+      border: 1px solid #e6c69c;
+    }
+    .drawer-spouse-box strong { color: var(--gold); display: block; margin-bottom: 4px; }
+    .drawer-field { margin-bottom: 10px; }
+    .drawer-field .lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .drawer-field .val { color: var(--ink); white-space: pre-line; }
+
     @media (min-width: 900px) {
       header { flex-direction: row; align-items: center; padding: 12px 18px; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <!-- Zapytanie o urządzenie przy otwarciu strony -->
+  <div id="deviceGate" class="device-gate" role="dialog" aria-modal="true" aria-labelledby="deviceTitle">
+    <div class="device-card">
+      <div class="eyebrow">Rodowód kulturowy v7 · Linia Andrusikiewiczów</div>
+      <h2 id="deviceTitle">Na jakim urządzeniu chcesz oglądać stronę?</h2>
+      <p>Wybierz tryb dopasowany do ekranu. W wersji mobilnej drzewo działa bez bocznego menu, a na komputerze kliknięcie osoby lub małżeństwa otwiera panel boczny ze szczegółami.</p>
+      <div class="device-choices">
+        <button class="device-btn" type="button" onclick="selectDevice('desktop')">
+          <strong>Przeglądarka — komputer</strong>
+          <span>Grafika drzewa z rozwijanym oknem bocznym wyświetlającym pełne dane klikniętej osoby lub małżeństwa.</span>
+        </button>
+        <button class="device-btn" type="button" onclick="selectDevice('mobile')">
+          <strong>Telefon / urządzenie mobilne</strong>
+          <span>Widok drzewa bez bocznego menu (układ kart jak w poprzednich wersjach).</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appRoot" class="app">
     <header>
       <div>
-        <h1>Drzewo v6: Feliks &amp; Maja (góra) → Jan Kanty (dół)</h1>
-        <div class="sub">rodowod_kulturowy_aktualny-v6.xlsx · 34 osoby · dane w kartach SVG</div>
+        <h1 id="pageTitle">Drzewo v7: Feliks &amp; Maja (góra) → Jan Kanty (dół)</h1>
+        <div id="modeSub" class="sub">Linia Andrusikiewiczów · 33 karty · wybierz tryb urządzenia</div>
       </div>
       <div class="toolbar">
-        <button id="btnAll" class="active" onclick="setMode('all')">Wszystkie (34)</button>
-        <button id="btnMain" onclick="setMode('main')">Oś główna (7)</button>
-        <button onclick="zoom(1.18)">+ Zoom</button>
-        <button onclick="zoom(0.84)">− Zoom</button>
-        <button onclick="resetZoom()">100%</button>
-        <button onclick="downloadSVG()">SVG</button>
+        <button id="btnAll" class="tool-btn active" onclick="setMode('all')">Wszystkie (33)</button>
+        <button id="btnMain" class="tool-btn" onclick="setMode('main')">Oś główna (7)</button>
+        <button class="tool-btn" onclick="zoom(1.18)">+ Zoom</button>
+        <button class="tool-btn" onclick="zoom(0.84)">− Zoom</button>
+        <button class="tool-btn" onclick="resetZoom()">100%</button>
+        <button class="tool-btn" onclick="downloadSVG()">SVG</button>
+        <button class="tool-btn" onclick="openDeviceGate()">Zmień urządzenie</button>
       </div>
     </header>
     <div class="search-bar">
-      <input id="searchInput" type="search" placeholder="Filtruj na grafie (np. Maja Tara, Feliks, Rafał, Soraja, Noemi, Mali)..." oninput="render()" />
+      <input id="searchInput" type="search" placeholder="Filtruj na grafie (np. Syrowatka, Franciszka, Rafał, Joanna, Anna Noemi, Mali)..." oninput="render()" />
     </div>
-    <div class="canvas-wrap">
-      <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="workspace">
+      <div class="canvas-wrap">
+        <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <aside id="sideDrawer" class="side-drawer" aria-label="Szczegóły osoby lub małżeństwa">
+        <div class="drawer-head">
+          <h2 id="drawerTitle">Szczegóły</h2>
+          <button class="drawer-close" type="button" onclick="closeDrawer()">Zamknij</button>
+        </div>
+        <div id="drawerBody" class="drawer-body"></div>
+      </aside>
     </div>
   </div>
+
   <script>
     const DATA = [
-  {
-    "id": "jan_kanty_1815",
-    "pokolenie": 0,
-    "parentId": null,
-    "isMainLine": true,
-    "imie_nazwisko": "Jan Kanty Andrusikiewicz",
-    "lata_zycia": "1815-1850",
-    "miejsca": "Słopnice, Chochołów, Kamienica",
-    "domeny": "muzyka, pedagogika, działalność niepodległościowa",
-    "status_zrodlowy": "potwierdzone",
-    "rezonans": "punkt startowy pasma muzycznego i obywatelskiego"
-  },
-  {
-    "id": "roman_aleksander_1839",
-    "pokolenie": 1,
-    "parentId": "jan_kanty_1815",
-    "isMainLine": true,
-    "imie_nazwisko": "Roman Aleksander Andrusikiewicz",
-    "lata_zycia": "1837/1838-1914",
-    "miejsca": "Kalwaria, Białka, Zakopane, Mielec, Gorlice, Wiśnicz, Kraków (Dębniki)",
-    "domeny": "pedagogika, administracja szkolna, szkolnictwo ludowe i więzienne, publicystyka oświatowa, muzyka",
-    "status_zrodlowy": "potwierdzone źródłowo (rok urodzenia do weryfikacji w metrykach)",
-    "rezonans": "bezpośrednia kontynuacja pasma pedagogicznego po Janie Kantym i pomost do późniejszego etosu pracy"
-  },
-  {
-    "id": "roman_emanuel_1862",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": true,
-    "imie_nazwisko": "Roman Emanuel Andrusikiewicz (Jacek Obrochta)",
-    "lata_zycia": "1862-1924",
-    "miejsca": "Lwów (ul. Bourlarda 4, II p.), Kraków, Podhale",
-    "domeny": "pisarstwo, ilustracja, dokumentacja historyczna, sądownictwo",
-    "status_zrodlowy": "potwierdzone (weryfikacja żony w toku)",
-    "rezonans": "przeskok medium na słowo, rysunek i archiwizację przy stabilnej służbie sądowej"
-  },
-  {
-    "id": "magdalena_1865",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": false,
-    "imie_nazwisko": "Magdalena Andrusikiewicz",
-    "lata_zycia": "1865-1926",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)"
-  },
-  {
-    "id": "zygmunt_1941",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": false,
-    "imie_nazwisko": "Zygmunt Andrusikiewicz",
-    "lata_zycia": "?-1941",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)"
-  },
-  {
-    "id": "zofia_mikulska",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": false,
-    "imie_nazwisko": "Zofia Mikulska (z d. Andrusikiewicz)",
-    "lata_zycia": "?-?",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)"
-  },
-  {
-    "id": "ludomil_1876",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": false,
-    "imie_nazwisko": "Ludomił Andrusikiewicz",
-    "lata_zycia": "1876-1938",
-    "miejsca": "Kraków?",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924), ojciec Barbary Anny Matus (1914-1990)"
-  },
-  {
-    "id": "franciszka_andrusikiewicz_1889",
-    "pokolenie": 2,
-    "parentId": "ludomil_1876",
-    "isMainLine": false,
-    "imie_nazwisko": "Franciszka Andrusikiewicz (z d. Wanke)",
-    "lata_zycia": "1889-1972",
-    "miejsca": "Lipnik k. Bielska-Białej, Kraków, Milanówek, Warszawa",
-    "domeny": "opór obyczajowo-językowy, praca domowa, pamięć rodzinna",
-    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "rezonans": "domyka powiązanie z Zofią Mikulską i linią Ludomiła (1876-1938)"
-  },
-  {
-    "id": "tadeusz_1886",
-    "pokolenie": 2,
-    "parentId": "roman_aleksander_1839",
-    "isMainLine": false,
-    "imie_nazwisko": "Tadeusz Andrusikiewicz",
-    "lata_zycia": "1886 lub 1887-1896",
-    "miejsca": "do uzupełnienia",
-    "domeny": "brak (zgon w dzieciństwie)",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)"
-  },
-  {
-    "id": "wanda_1890",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": false,
-    "imie_nazwisko": "Wanda Pijanowska (z d. Andrusikiewicz)",
-    "lata_zycia": "1890-1959",
-    "miejsca": "Kraków?",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”"
-  },
-  {
-    "id": "kazimierz_1891",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": true,
-    "imie_nazwisko": "Kazimierz Andrusikiewicz",
-    "lata_zycia": "1891-1942",
-    "miejsca": "Kraków, Grudziądz, Lwów, ZSRR",
-    "domeny": "służba wojskowa, administracja skarbowa",
-    "status_zrodlowy": "kwerenda WBH w toku",
-    "rezonans": "utrzymanie pasma służby"
-  },
-  {
-    "id": "roman_1893",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": false,
-    "imie_nazwisko": "Roman Andrusikiewicz",
-    "lata_zycia": "1893-1902",
-    "miejsca": "Kraków?",
-    "domeny": "brak (zgon w dzieciństwie)",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
-  },
-  {
-    "id": "adam_1897",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": false,
-    "imie_nazwisko": "Adam Andrusikiewicz",
-    "lata_zycia": "1897-1955",
-    "miejsca": "Kraków?",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
-  },
-  {
-    "id": "halina_br",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": false,
-    "imie_nazwisko": "Halina Bittner (z d. Andrusikiewicz)",
-    "lata_zycia": "?-?",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”"
-  },
-  {
-    "id": "stanislaw_1907",
-    "pokolenie": 3,
-    "parentId": "roman_emanuel_1862",
-    "isMainLine": false,
-    "imie_nazwisko": "Stanisław Andrusikiewicz",
-    "lata_zycia": "1907-1992",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”"
-  },
-  {
-    "id": "barbara_matus_1914",
-    "pokolenie": 3,
-    "parentId": "ludomil_1876",
-    "isMainLine": false,
-    "imie_nazwisko": "Barbara Anna Matus z d. Andrusikiewicz (ps. „Kwiatkowska”)",
-    "lata_zycia": "1914-1990",
-    "miejsca": "Kraków, okolice Warszawy",
-    "domeny": "działalność niepodległościowa, publicystyka, historia ruchu ludowego",
-    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "rezonans": "siostra stryjeczna Kazimierza (1891-1942), ciotka stryjeczna Jolanty (1929-2010); równoległy nurt pamięci historycznej (m.in. wątek Chochołowa)"
-  },
-  {
-    "id": "jolanta_1929",
-    "pokolenie": 4,
-    "parentId": "kazimierz_1891",
-    "isMainLine": true,
-    "imie_nazwisko": "Jolanta Andrusikiewicz-Tumanowicz",
-    "lata_zycia": "6.04.1929-18.10.2010",
-    "miejsca": "Grudziądz, Lwów, ZSRR, Wrocław",
-    "domeny": "rzeźba, muzyka",
-    "status_zrodlowy": "potwierdzone",
-    "rezonans": "powrót pasma muzycznego w połączeniu ze sztuką przestrzenną"
-  },
-  {
-    "id": "janusz_andrusikiewicz_1925",
-    "pokolenie": 4,
-    "parentId": "adam_1897",
-    "isMainLine": false,
-    "imie_nazwisko": "Janusz Andrusikiewicz",
-    "lata_zycia": "1925-?",
-    "miejsca": "Kraków",
-    "domeny": "historia, archiwistyka, genealogia",
-    "status_zrodlowy": "potwierdzone (brak daty zgonu)",
-    "rezonans": "kluczowy strażnik archiwum gałęzi Adama; syn Adama (1897-1955)"
-  },
-  {
-    "id": "wieslaw_andrusikiewicz_1926",
-    "pokolenie": 4,
-    "parentId": "adam_1897",
-    "isMainLine": false,
-    "imie_nazwisko": "Wiesław (Wiesława?) Andrusikiewicz",
-    "lata_zycia": "1926-?",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
-  },
-  {
-    "id": "wladyslaw_andrusikiewicz_1928",
-    "pokolenie": 4,
-    "parentId": "adam_1897",
-    "isMainLine": false,
-    "imie_nazwisko": "Władysław (Władysława?) Andrusikiewicz",
-    "lata_zycia": "1928-?",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
-  },
-  {
-    "id": "alina_ewa_1932",
-    "pokolenie": 4,
-    "parentId": "adam_1897",
-    "isMainLine": false,
-    "imie_nazwisko": "Alina Ewa Andrusikiewicz",
-    "lata_zycia": "1932-1932",
-    "miejsca": "do uzupełnienia",
-    "domeny": "brak (zgon w niemowlęctwie)",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza"
-  },
-  {
-    "id": "daniel_tumanowicz",
-    "pokolenie": 5,
-    "parentId": "jolanta_1929",
-    "isMainLine": true,
-    "imie_nazwisko": "Daniel Marcin Tumanowicz",
-    "lata_zycia": "ur. 12.01.1966",
-    "miejsca": "Wrocław, Kanada",
-    "domeny": "grafika DTP, fotografia, muzyka, pedagogika, technika, genealogia",
-    "status_zrodlowy": "potwierdzone",
-    "rezonans": "węzeł syntezy wszystkich pasm"
-  },
-  {
-    "id": "rafal_tumanowicz_1952",
-    "pokolenie": 5,
-    "parentId": "jolanta_1929",
-    "isMainLine": false,
-    "imie_nazwisko": "Rafał Piotr Tumanowicz",
-    "lata_zycia": "21.08.1952-3.08.2019",
-    "miejsca": "do uzupełnienia",
-    "domeny": "sztuki plastyczne, muzyka, historia rodziny, tradycja rękopiśmienna",
-    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
-    "rezonans": "syn Jolanty (1929-2010), brat Daniela; kontynuator pasma plastycznego i muzycznego oraz strażnik rękopisu"
-  },
-  {
-    "id": "krzysztof_tumanowicz_1951",
-    "pokolenie": 5,
-    "parentId": "jolanta_1929",
-    "isMainLine": false,
-    "imie_nazwisko": "Krzysztof Roman Tumanowicz",
-    "lata_zycia": "1951.09.21",
-    "miejsca": "Polska, Afryka, Kanada",
-    "domeny": "weterynaria, muzyka, fotografia",
-    "status_zrodlowy": "wymaga weryfikacji metrykalnej",
-    "rezonans": "syn Jolanty (1929-2010), brat Daniela; łączy pasmo przyrodniczo-zawodowe z muzyką i fotografią"
-  },
-  {
-    "id": "waclaw_andrusikiewicz_1961",
-    "pokolenie": 5,
-    "parentId": "janusz_andrusikiewicz_1925",
-    "isMainLine": false,
-    "imie_nazwisko": "Wacław Andrusikiewicz",
-    "lata_zycia": "ur. 1961",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)"
-  },
-  {
-    "id": "tomasz_jakub_andrusikiewicz_1966",
-    "pokolenie": 5,
-    "parentId": "janusz_andrusikiewicz_1925",
-    "isMainLine": false,
-    "imie_nazwisko": "Tomasz Jakub Andrusikiewicz",
-    "lata_zycia": "ur. 1966",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)"
-  },
-  {
-    "id": "maja_tara_tumanowicz_2012",
-    "pokolenie": 6,
-    "parentId": "daniel_tumanowicz",
-    "isMainLine": false,
-    "imie_nazwisko": "Maja Tara Tumanowicz",
-    "lata_zycia": "ur. 17.08.2012",
-    "miejsca": "Wrocław",
-    "domeny": "zoologia, muzyka, sztuki plastyczne",
-    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
-    "rezonans": "córka Daniela Tumanowicza, siostra Feliksa; łączy pasmo przyrodnicze, muzyczne i plastyczne rodziny"
-  },
-  {
-    "id": "feliks_2014",
-    "pokolenie": 6,
-    "parentId": "daniel_tumanowicz",
-    "isMainLine": true,
-    "imie_nazwisko": "Feliks Kai Tumanowicz",
-    "lata_zycia": "ur. 1.09.2014",
-    "miejsca": "Wrocław",
-    "domeny": "muzyka, historia (II WŚ), elektronika, sport",
-    "status_zrodlowy": "potwierdzone",
-    "rezonans": "żywe przenikanie pasma muzycznego, historycznego i technicznego"
-  },
-  {
-    "id": "soraja_joanna_tumanowicz_1983",
-    "pokolenie": 6,
-    "parentId": "rafal_tumanowicz_1952",
-    "isMainLine": false,
-    "imie_nazwisko": "Joanna Soraja Tumanowicz",
-    "lata_zycia": "ur. 26 stycznia 1983",
-    "miejsca": "potwierdzone",
-    "domeny": "nauki przyrodnicze / hodowla zwierząt (doktorat)",
-    "status_zrodlowy": "potwierdzone (relacja rodzinna)",
-    "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); pasmo naukowe i przyrodnicze"
-  },
-  {
-    "id": "noemi_tumanowicz_198x",
-    "pokolenie": 6,
-    "parentId": "rafal_tumanowicz_1952",
-    "isMainLine": false,
-    "imie_nazwisko": "Anna Noemi Tumanowicz",
-    "lata_zycia": "ur. 7.04.1978",
-    "miejsca": "potwierdzone",
-    "domeny": "architektura, muzyka",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); łączy architekturę i muzykę"
-  },
-  {
-    "id": "mali_tumanowicz_2009",
-    "pokolenie": 6,
-    "parentId": "krzysztof_tumanowicz_1951",
-    "isMainLine": false,
-    "imie_nazwisko": "Mali Aurelia Tumanowicz",
-    "lata_zycia": "ur. 2009",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "córka Krzysztofa, wnuczka Jolanty (1929-2010); rówieśnicze pokolenie Feliksa"
-  },
-  {
-    "id": "karolina_andrusikiewicz_1982",
-    "pokolenie": 6,
-    "parentId": "waclaw_andrusikiewicz_1961",
-    "isMainLine": false,
-    "imie_nazwisko": "Karolina Andrusikiewicz",
-    "lata_zycia": "ur. 1982",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Córka Wacława (ur. 1961), pokolenie Feliksa"
-  },
-  {
-    "id": "andrzej_andrusikiewicz_1987",
-    "pokolenie": 6,
-    "parentId": "waclaw_andrusikiewicz_1961",
-    "isMainLine": false,
-    "imie_nazwisko": "Andrzej Andrusikiewicz",
-    "lata_zycia": "ur. 1987",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Syn Wacława (ur. 1961), pokolenie Feliksa"
-  },
-  {
-    "id": "katarzyna_andrusikiewicz_1990",
-    "pokolenie": 6,
-    "parentId": "tomasz_jakub_andrusikiewicz_1966",
-    "isMainLine": false,
-    "imie_nazwisko": "Katarzyna Andrusikiewicz",
-    "lata_zycia": "ur. 1990",
-    "miejsca": "do uzupełnienia",
-    "domeny": "do uzupełnienia",
-    "status_zrodlowy": "wymaga uzupełnienia",
-    "rezonans": "Córka Tomasza Jakuba (ur. 1966), pokolenie Feliksa"
-  }
-];
+      {
+        "id": "jan_kanty_1815",
+        "pokolenie": 0,
+        "parentId": null,
+        "isMainLine": true,
+        "imie_nazwisko": "Jan Kanty Andrusikiewicz",
+        "lata_zycia": "1815-1850",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Słopnice, Chochołów, Kamienica",
+        "domeny": "muzyka, pedagogika, działalność niepodległościowa",
+        "dowody": "powstanie chochołowskie 1846, zawód organisty i nauczyciela (żona też organistka), pomnik w Kamienicy",
+        "etos": "służba wspólnocie, opór wobec opresji",
+        "rezonans": "punkt startowy pasma muzycznego i obywatelskiego",
+        "status_zrodlowy": "potwierdzone",
+        "kontekst_srodowiska": "Zabór austriacki, środowisko wiejskie/parafialne Podhala",
+        "wezel_przekazu": "Zbieżność zawodowa obojga rodziców (organista + organistka)",
+        "kontra_lub_luka": "Brak zachowanych zapisów nutowych oraz imienia żony"
+      },
+      {
+        "id": "roman_aleksander_1839",
+        "pokolenie": 1,
+        "parentId": "jan_kanty_1815",
+        "isMainLine": true,
+        "imie_nazwisko": "Roman Aleksander Andrusikiewicz",
+        "lata_zycia": "1837/1838-1914",
+        "malzonek": "Magdalena z Syrowatków Andrusikiewiczowa",
+        "malzonek_dane": "ok. 1842–11.01.1909 (żyła 67 lat, Kraków, pogrzeb 12.01.1909 z ul. Szujskiego 8, nabożeństwo 13.01.1909 w kościele św. Krzyża) | Nowa Reforma nr 15 (12.01.1909)",
+        "miejsca": "Kalwaria, Białka, Zakopane, Mielec, Gorlice, Wiśnicz, Kraków (ul. Szujskiego 8, Dębniki)",
+        "domeny": "pedagogika, administracja szkolna, szkolnictwo ludowe i więzienne, publicystyka oświatowa, muzyka",
+        "dowody": "Nowa Reforma nr 15 (12.01.1909, nekrolog żony Magdaleny z Syrowatków: c.k. inspektor szkół ludowych i em. dyrektor Zakładu karnego w Wiśniczu, ul. Szujskiego 8 w Krakowie) | Czas (16.02.1881, nauczyciel starszy w Gorlicach) | Tydzień Polski (18.09.1881) | Gwiazdka Cieszyńska (29.10.1881) | Wędrowiec (10.11.1881) | Kurjer Warszawski (30.10./11.11.1881) | Gazeta Krakowska (7.05.1882) | Moravská orlice (8.09.1894) | Allgemeine Österreichische Gerichtszeitung (21.01.1899) | Kuryer Lwowski nr 25 (27.01.1914, nekrolog)",
+        "etos": "pragmatyczny reformizm oświatowy, wielostopniowa kariera w oświacie i służbie państwowej, gotowość na spór publiczny",
+        "rezonans": "bezpośrednia kontynuacja pasma pedagogicznego po Janie Kantym i pomost do późniejszego etosu pracy",
+        "status_zrodlowy": "potwierdzone źródłowo (nekrolog żony: Nowa Reforma 12.01.1909)",
+        "kontekst_srodowiska": "Galicja (zabór austriacki), przejście od szkół ludowych i nadzoru do służby w zakładzie karnym",
+        "wezel_przekazu": "Dziedzictwo pedagogiczno-muzyczne po ojcu Janie Kantym (1815-1850)",
+        "kontra_lub_luka": "Rozbieżność roku urodzenia w nekrologu (77. r.ż. w 1914 -> ok. 1837/1838 vs 1839); pisownia 'Andruszkiewicz' w 1894 r."
+      },
+      {
+        "id": "roman_emanuel_1862",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": true,
+        "imie_nazwisko": "Roman Emanuel Andrusikiewicz (Jacek Obrochta)",
+        "lata_zycia": "1862-1924",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Lwów (ul. Bourlarda 4, II p.), Kraków, Podhale",
+        "domeny": "pisarstwo, ilustracja, dokumentacja historyczna, sądownictwo",
+        "dowody": "Opowiadanie starego górala | rękopis Chochołów 1846 | fotografia portretowa | Nowa Reforma nr 125 (4.06.1902): mianowanie Romana Andrusikiewicza (Rzeszów) na sekretarza rady (VIII kl. rangi) | Karta pocztowa (26.12.1912): adresat Roman Andrusikiewicz, c.k. Radca Sądu Kraj., Lwów, ul. Bourlarda 4, II p. | Karta noworoczna z Krakowa (ok. 1912/1913): podziękowania za współpracę literacką dla pisma (nadawca: Roman Fezely / Fezeky) | Nowa Reforma nr 224 (2.10.1924): nekrolog Romana Andrusikiewicza (ps. Jacek Obrochta), zm. we Lwowie w 61. r.ż., autor tekstów o powstaniu chochołowskim 1846 i „Opowiadania starego górala” (m.in. w „Roli”)",
+        "etos": "ocalanie pamięci lokalnej i rodzinnej, służba publiczna łączona z pisarstwem",
+        "rezonans": "przeskok medium na słowo, rysunek i archiwizację przy stabilnej służbie sądowej",
+        "status_zrodlowy": "potwierdzone (weryfikacja żony w toku)",
+        "kontekst_srodowiska": "Galicja, środowisko sądowe i literacko-dokumentacyjne Lwowa i Krakowa",
+        "wezel_przekazu": "Przekaz pamięci rodzinnej o 1846 r., własna praktyka pisarska; syn Romana Aleksandra (1837/1838-1914)",
+        "kontra_lub_luka": "Zmiana medium z muzyki na słowo; zweryfikować odręczny podpis nadawcy karty z Krakowa (Fezely/Fezeky) oraz tytuł pisma"
+      },
+      {
+        "id": "magdalena_1865",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": false,
+        "imie_nazwisko": "Magdalena Andrusikiewicz",
+        "lata_zycia": "1865-1926",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja, II RP",
+        "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
+        "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o miejscu zamieszkania, zawodzie i ewentualnym nazwisku po mężu"
+      },
+      {
+        "id": "zygmunt_1941",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": false,
+        "imie_nazwisko": "Zygmunt Andrusikiewicz",
+        "lata_zycia": "?-1941",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja, II RP, II wojna światowa",
+        "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
+        "kontra_lub_luka": "Luka źródłowa — brak roku urodzenia oraz okoliczności zgonu w 1941 r."
+      },
+      {
+        "id": "zofia_mikulska",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": false,
+        "imie_nazwisko": "Zofia Mikulska (z d. Andrusikiewicz)",
+        "lata_zycia": "?-?",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Siostra Romana Emanuela „Jacka Obrochty” (1862-1924)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja, II RP",
+        "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
+        "kontra_lub_luka": "Luka źródłowa — brak dat życia, imienia męża oraz dalszych losów"
+      },
+      {
+        "id": "ludomil_1876",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": false,
+        "imie_nazwisko": "Ludomił Andrusikiewicz",
+        "lata_zycia": "1876-1938",
+        "malzonek": "Franciszka Andrusikiewicz (z d. Wanke)",
+        "malzonek_dane": "1889–1972 | Lipnik k. Bielska-Białej, Kraków, Milanówek, Warszawa | opór obyczajowo-językowy, praca domowa, pamięć rodzinna",
+        "miejsca": "Kraków?",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza; dokumentacja biograficzna córki Barbary Anny Matus z d. Andrusikiewicz",
+        "etos": "do uzupełnienia",
+        "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924), ojciec Barbary Anny Matus (1914-1990)",
+        "status_zrodlowy": "wymaga weryfikacji metrykalnej",
+        "kontekst_srodowiska": "Galicja, II RP (środowisko krakowskie)",
+        "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza; żona Franciszka z d. Wanke",
+        "kontra_lub_luka": "Brak potwierdzonego zawodu i pełnych danych metrykalnych (akt urodzenia i zgonu)"
+      },
+      {
+        "id": "tadeusz_1886",
+        "pokolenie": 2,
+        "parentId": "roman_aleksander_1839",
+        "isMainLine": false,
+        "imie_nazwisko": "Tadeusz Andrusikiewicz",
+        "lata_zycia": "1886 lub 1887-1896",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "brak (zgon w dzieciństwie)",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "brak",
+        "rezonans": "Brat Romana Emanuela „Jacka Obrochty” (1862-1924)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja (zabór austriacki)",
+        "wezel_przekazu": "Środowisko rodzinne Romana Aleksandra Andrusikiewicza (pokolenie 2)",
+        "kontra_lub_luka": "Zgon w wieku ok. 9–10 lat; do potwierdzenia dokładny rok urodzenia (1886 vs 1887)"
+      },
+      {
+        "id": "wanda_1890",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": false,
+        "imie_nazwisko": "Wanda Pijanowska (z d. Andrusikiewicz)",
+        "lata_zycia": "1890-1959",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków?",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja, II RP, PRL",
+        "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
+        "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i imieniu męża"
+      },
+      {
+        "id": "kazimierz_1891",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": true,
+        "imie_nazwisko": "Kazimierz Andrusikiewicz",
+        "lata_zycia": "1891-1942",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków, Grudziądz, Lwów, ZSRR",
+        "domeny": "służba wojskowa, administracja skarbowa",
+        "dowody": "WBH I.481.A.1386, sprostowanie nazwiska Jan Kędzierski (1928), Pomorska Izba Skarbowa",
+        "etos": "porządek państwowy, służba i obowiązek",
+        "rezonans": "utrzymanie pasma służby",
+        "status_zrodlowy": "kwerenda WBH w toku",
+        "kontekst_srodowiska": "I wojna światowa, II RP (administracja), zesłanie w ZSRR",
+        "wezel_przekazu": "Środowisko rodzinne z etosem służby, realia epoki",
+        "kontra_lub_luka": "Brak śladów działalności artystycznej w znanych źródłach"
+      },
+      {
+        "id": "roman_1893",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": false,
+        "imie_nazwisko": "Roman Andrusikiewicz",
+        "lata_zycia": "1893-1902",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków?",
+        "domeny": "brak (zgon w dzieciństwie)",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "brak",
+        "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja",
+        "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
+        "kontra_lub_luka": "Zgon w wieku 9 lat; do uzupełnienia miejsce i przyczyna zgonu w metrykach"
+      },
+      {
+        "id": "adam_1897",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": false,
+        "imie_nazwisko": "Adam Andrusikiewicz",
+        "lata_zycia": "1897-1955",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków?",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "Galicja, II RP, PRL",
+        "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
+        "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i losach"
+      },
+      {
+        "id": "halina_br",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": false,
+        "imie_nazwisko": "Halina Bittner (z d. Andrusikiewicz)",
+        "lata_zycia": "?-?",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Siostra Kazimierza (1891-1942), córka Romana Emanuela „Jacka Obrochty”",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "do uzupełnienia",
+        "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
+        "kontra_lub_luka": "Luka źródłowa — brak potwierdzonego roku urodzenia, zgonu oraz imienia męża"
+      },
+      {
+        "id": "stanislaw_1907",
+        "pokolenie": 3,
+        "parentId": "roman_emanuel_1862",
+        "isMainLine": false,
+        "imie_nazwisko": "Stanisław Andrusikiewicz",
+        "lata_zycia": "1907-1992",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "notatki rodzinne Janusza Andrusikiewicza",
+        "etos": "do uzupełnienia",
+        "rezonans": "Brat Kazimierza (1891-1942), syn Romana Emanuela „Jacka Obrochty”",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "II RP, PRL",
+        "wezel_przekazu": "Środowisko rodzinne Romana Emanuela Andrusikiewicza",
+        "kontra_lub_luka": "Luka źródłowa — brak pełnych danych o zawodzie i losach"
+      },
+      {
+        "id": "barbara_matus_1914",
+        "pokolenie": 3,
+        "parentId": "ludomil_1876",
+        "isMainLine": false,
+        "imie_nazwisko": "Barbara Anna Matus z d. Andrusikiewicz (ps. „Kwiatkowska”)",
+        "lata_zycia": "1914-1990",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków, okolice Warszawy",
+        "domeny": "działalność niepodległościowa, publicystyka, historia ruchu ludowego",
+        "dowody": "IPN Kraków (Archiwum Pełne Pamięci), KPBC, spuścizna Stanisława Mierzwy (maszynopis „Powstanie Chochołowskie”), „Na partyzancki poszły bój... 1939–1945” (1968, wyd. III 1976), „Człowiek niezłomny. Władysław Kojder 1902–1945” | egzemplarz rodzinny „Pamiętniki urzędników” (Czytelnik, 1976) – dar Barbary dla Jolanty i rodziny",
+        "etos": "służba wspólnocie, dokumentowanie oporu i pamięci",
+        "rezonans": "siostra stryjeczna Kazimierza (1891-1942), ciotka stryjeczna Jolanty (1929-2010); równoległy nurt pamięci historycznej (m.in. wątek Chochołowa)",
+        "status_zrodlowy": "wymaga weryfikacji metrykalnej",
+        "kontekst_srodowiska": "II RP, okupacja i PRL (BCh/Zielony Krzyż, PSL, więzienie do IV 1956, reaktywacja PSL 1989)",
+        "wezel_przekazu": "Córka Ludomiła Andrusikiewicza (1876-1938, brata „Jacka Obrochty”) i Franciszki z d. Wanke, żona Jerzego Matusa; bezpośrednia relacja z Jolantą (Lipnik/Kraków/Milanówek)",
+        "kontra_lub_luka": "Do domknięcia metryka urodzenia Ludomiła; brak potwierdzenia autorstwa rozdziału w „Pamiętnikach urzędników” (Czytelnik 1976)"
+      },
+      {
+        "id": "jolanta_1929",
+        "pokolenie": 4,
+        "parentId": "kazimierz_1891",
+        "isMainLine": true,
+        "imie_nazwisko": "Jolanta Andrusikiewicz-Tumanowicz",
+        "lata_zycia": "6.04.1929-18.10.2010",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Grudziądz, Lwów, ZSRR, Wrocław",
+        "domeny": "rzeźba, muzyka",
+        "dowody": "ASP Wrocław (rzeźba), dorobek artystyczny",
+        "etos": "twórcza niezależność po zesłaniu",
+        "rezonans": "powrót pasma muzycznego w połączeniu ze sztuką przestrzenną",
+        "status_zrodlowy": "potwierdzone",
+        "kontekst_srodowiska": "Doświadczenie deportacji, następnie powojenna odbudowa Wrocławia i środowisko ASP",
+        "wezel_przekazu": "Domowe tradycje artystyczno-muzyczne, studia na ASP, małżeństwo z architektem Leszkiem Tumanowiczem",
+        "kontra_lub_luka": "Zmiana toru z administracyjno-wojskowego (ojciec) na stricte artystyczny"
+      },
+      {
+        "id": "janusz_andrusikiewicz_1925",
+        "pokolenie": 4,
+        "parentId": "adam_1897",
+        "isMainLine": false,
+        "imie_nazwisko": "Janusz Andrusikiewicz",
+        "lata_zycia": "1925-?",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Kraków",
+        "domeny": "historia, archiwistyka, genealogia",
+        "dowody": "notatki rodzinne, opracowania o Podhalu i powstaniu chochołowskim 1846",
+        "etos": "dokumentowanie pamięci rodzinnej i lokalnej",
+        "rezonans": "kluczowy strażnik archiwum gałęzi Adama; syn Adama (1897-1955)",
+        "status_zrodlowy": "potwierdzone (brak daty zgonu)",
+        "kontekst_srodowiska": "II RP, PRL, III RP",
+        "wezel_przekazu": "Syn Adama (1897-1955), ojciec Wacława (ur. 1961) i Tomasza Jakuba (ur. 1966)",
+        "kontra_lub_luka": "Uzupełnić dokładną datę i miejsce zgonu"
+      },
+      {
+        "id": "wieslaw_andrusikiewicz_1926",
+        "pokolenie": 4,
+        "parentId": "adam_1897",
+        "isMainLine": false,
+        "imie_nazwisko": "Wiesław (Wiesława?) Andrusikiewicz",
+        "lata_zycia": "1926-?",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "II RP, PRL",
+        "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
+        "kontra_lub_luka": "Uzupełnić formę imienia, losy i ewentualne daty"
+      },
+      {
+        "id": "wladyslaw_andrusikiewicz_1928",
+        "pokolenie": 4,
+        "parentId": "adam_1897",
+        "isMainLine": false,
+        "imie_nazwisko": "Władysław (Władysława?) Andrusikiewicz",
+        "lata_zycia": "1928-?",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "II RP, PRL",
+        "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
+        "kontra_lub_luka": "Uzupełnić formę imienia, losy i ewentualne daty"
+      },
+      {
+        "id": "alina_ewa_1932",
+        "pokolenie": 4,
+        "parentId": "adam_1897",
+        "isMainLine": false,
+        "imie_nazwisko": "Alina Ewa Andrusikiewicz",
+        "lata_zycia": "1932-1932",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "brak (zgon w niemowlęctwie)",
+        "dowody": "relacja rodzinna",
+        "etos": "brak",
+        "rezonans": "Dziecko Adama (1897-1955), rodzeństwo Janusza",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "II RP",
+        "wezel_przekazu": "Rodzeństwo Janusza Andrusikiewicza (gałąź Adama)",
+        "kontra_lub_luka": "Zgon w 1932 r. — do uzupełnienia miejsce pochówku"
+      },
+      {
+        "id": "daniel_tumanowicz",
+        "pokolenie": 5,
+        "parentId": "jolanta_1929",
+        "isMainLine": true,
+        "imie_nazwisko": "Daniel Marcin Tumanowicz",
+        "lata_zycia": "ur. 12.01.1966",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Wrocław, Kanada",
+        "domeny": "grafika DTP, fotografia, muzyka, pedagogika, technika, genealogia",
+        "dowody": "PTV Echo, oprawa Pałer, Klub Robotów, kwerendy archiwalne",
+        "etos": "samodzielność, dociekliwość u źródeł",
+        "rezonans": "węzeł syntezy wszystkich pasm",
+        "status_zrodlowy": "potwierdzone",
+        "kontekst_srodowiska": "Przełom ustrojowy w Polsce, rozwój mediów prywatnych i technologii cyfrowych",
+        "wezel_przekazu": "Dom twórczy (rzeźba + architektura), edukacja DTP w KDA, samodzielna praktyka techniczna",
+        "kontra_lub_luka": "Szerokie rozproszenie dziedzin (media, rzemiosło, opieka, technika) zamiast jednej specjalizacji"
+      },
+      {
+        "id": "rafal_tumanowicz_1952",
+        "pokolenie": 5,
+        "parentId": "jolanta_1929",
+        "isMainLine": false,
+        "imie_nazwisko": "Rafał Piotr Tumanowicz",
+        "lata_zycia": "21.08.1952-3.08.2019",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "sztuki plastyczne, muzyka, historia rodziny, tradycja rękopiśmienna",
+        "dowody": "relacja rodzinna Daniela; spadkobierca rękopisu „Chochołów 1846” Jacka Obrochty",
+        "etos": "wrażliwość artystyczna i muzyczna, pamięć o korzeniach, opieka nad dziedzictwem",
+        "rezonans": "syn Jolanty (1929-2010), brat Daniela; kontynuator pasma plastycznego i muzycznego oraz strażnik rękopisu",
+        "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+        "kontekst_srodowiska": "PRL, III RP",
+        "wezel_przekazu": "Syn Jolanty Andrusikiewicz-Tumanowicz, brat Daniela i Krzysztofa; ojciec Sorai Anny i Noemi",
+        "kontra_lub_luka": "Uzupełnić ewentualną datę zgonu/miejsca"
+      },
+      {
+        "id": "krzysztof_tumanowicz_1951",
+        "pokolenie": 5,
+        "parentId": "jolanta_1929",
+        "isMainLine": false,
+        "imie_nazwisko": "Krzysztof Roman Tumanowicz",
+        "lata_zycia": "ur. 21.09.1951",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Polska, Afryka, Kanada",
+        "domeny": "weterynaria, muzyka, fotografia",
+        "dowody": "relacja rodzinna Daniela",
+        "etos": "wszechstronność zawodowa, mobilność międzynarodowa, wrażliwość muzyczna i wizualna",
+        "rezonans": "syn Jolanty (1929-2010), brat Daniela; łączy pasmo przyrodniczo-zawodowe z muzyką i fotografią",
+        "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+        "kontekst_srodowiska": "PRL, emigracja (Afryka, Kanada)",
+        "wezel_przekazu": "Syn Jolanty Andrusikiewicz-Tumanowicz, brat Daniela i Rafała; ojciec Mali (ur. 2009)",
+        "kontra_lub_luka": "W notatce podano kolejno „ur. 1951-?” oraz „1952-” — do ujednolicenia rok urodzenia"
+      },
+      {
+        "id": "waclaw_andrusikiewicz_1961",
+        "pokolenie": 5,
+        "parentId": "janusz_andrusikiewicz_1925",
+        "isMainLine": false,
+        "imie_nazwisko": "Wacław Andrusikiewicz",
+        "lata_zycia": "ur. 1961",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "PRL, III RP",
+        "wezel_przekazu": "Ojciec Karoliny (ur. 1982) i Andrzeja (ur. 1987)",
+        "kontra_lub_luka": "Uzupełnić miejsce zamieszkania, zawód i ewentualne źródła"
+      },
+      {
+        "id": "tomasz_jakub_andrusikiewicz_1966",
+        "pokolenie": 5,
+        "parentId": "janusz_andrusikiewicz_1925",
+        "isMainLine": false,
+        "imie_nazwisko": "Tomasz Jakub Andrusikiewicz",
+        "lata_zycia": "ur. 1966",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Kuzyn stryjeczny Daniela, syn Janusza (ur. 1925)",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "PRL, III RP",
+        "wezel_przekazu": "Ojciec Katarzyny (ur. 1990)",
+        "kontra_lub_luka": "W notatkach pojawia się też szyk „Jakub Tomasz” — do ujednolicenia"
+      },
+      {
+        "id": "maja_tara_tumanowicz_2012",
+        "pokolenie": 6,
+        "parentId": "daniel_tumanowicz",
+        "isMainLine": false,
+        "imie_nazwisko": "Maja Tara Tumanowicz",
+        "lata_zycia": "ur. 17.08.2012",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Wrocław",
+        "domeny": "zoologia, muzyka, sztuki plastyczne",
+        "dowody": "relacja rodzinna Daniela Tumanowicza",
+        "etos": "wrażliwość przyrodnicza, muzykalność i talent plastyczny",
+        "rezonans": "córka Daniela Tumanowicza, siostra Feliksa; łączy pasmo przyrodnicze, muzyczne i plastyczne rodziny",
+        "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+        "kontekst_srodowiska": "XXI w.",
+        "wezel_przekazu": "Córka Daniela Tumanowicza, siostra Feliksa (ur. 1.09.2014), wnuczka Jolanty Andrusikiewicz-Tumanowicz",
+        "kontra_lub_luka": "Uzupełniona na podstawie relacji rodzinnej; do ewentualnego dopisania szczegółów projektów/edukacji"
+      },
+      {
+        "id": "feliks_2014",
+        "pokolenie": 6,
+        "parentId": "daniel_tumanowicz",
+        "isMainLine": true,
+        "imie_nazwisko": "Feliks Kai Tumanowicz",
+        "lata_zycia": "ur. 1.09.2014",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "Wrocław",
+        "domeny": "muzyka, historia (II WŚ), elektronika, sport",
+        "dowody": "praktyka muzyczna, lutowanie, zainteresowania historyczne",
+        "etos": "otwartość i ciekawość świata",
+        "rezonans": "żywe przenikanie pasma muzycznego, historycznego i technicznego",
+        "status_zrodlowy": "potwierdzone",
+        "kontekst_srodowiska": "Współczesne środowisko miejskie Wrocławia, dostęp do technologii i edukacji domowej",
+        "wezel_przekazu": "Wspólne projekty z ojcem (lutowanie, quizy, historia), treningi piłkarskie; brat Mai Tary Tumanowicz (ur. 17.08.2012)",
+        "kontra_lub_luka": "Wiek szkolny — kierunki i predyspozycje wciąż w fazie kształtowania"
+      },
+      {
+        "id": "soraja_joanna_tumanowicz_1983",
+        "pokolenie": 6,
+        "parentId": "rafal_tumanowicz_1952",
+        "isMainLine": false,
+        "imie_nazwisko": "Joanna Soraja Tumanowicz",
+        "lata_zycia": "ur. 26 stycznia 1983",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "nauki przyrodnicze / hodowla zwierząt (doktorat)",
+        "dowody": "relacja rodzinna Daniela",
+        "etos": "rzetelność naukowa, konsekwencja badawcza",
+        "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); pasmo naukowe i przyrodnicze",
+        "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+        "kontekst_srodowiska": "PRL, III RP",
+        "wezel_przekazu": "Córka Rafała Tumanowicza, siostra Noemi, bratanica Daniela, pokolenie Feliksa",
+        "kontra_lub_luka": "Uzupełnić miejsce urodzenia i uczelnię doktoratu"
+      },
+      {
+        "id": "noemi_tumanowicz_1978",
+        "pokolenie": 6,
+        "parentId": "rafal_tumanowicz_1952",
+        "isMainLine": false,
+        "imie_nazwisko": "Anna Noemi Tumanowicz",
+        "lata_zycia": "ur. 7.04.1978",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "architektura, muzyka",
+        "dowody": "relacja rodzinna Daniela",
+        "etos": "zmysł przestrzenny i muzyczny, kontynuacja tradycji artystycznej",
+        "rezonans": "córka Rafała (ur. 1952), wnuczka Jolanty (1929-2010); łączy architekturę i muzykę",
+        "status_zrodlowy": "potwierdzone (relacja rodzinna)",
+        "kontekst_srodowiska": "PRL, III RP",
+        "wezel_przekazu": "Córka Rafała Tumanowicza, siostra Sorai Anny, bratanica Daniela, pokolenie Feliksa",
+        "kontra_lub_luka": "Uzupełnić dokładny rok urodzenia"
+      },
+      {
+        "id": "mali_tumanowicz_2009",
+        "pokolenie": 6,
+        "parentId": "krzysztof_tumanowicz_1951",
+        "isMainLine": false,
+        "imie_nazwisko": "Mali Aurelia Tumanowicz",
+        "lata_zycia": "ur. 2009",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna Daniela",
+        "etos": "do uzupełnienia",
+        "rezonans": "córka Krzysztofa, wnuczka Jolanty (1929-2010); rówieśnicze pokolenie Feliksa",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "XXI w.",
+        "wezel_przekazu": "Córka Krzysztofa Tumanowicza, bratanica Daniela, pokolenie Feliksa",
+        "kontra_lub_luka": "Uzupełnić miejsce urodzenia i zainteresowania"
+      },
+      {
+        "id": "karolina_andrusikiewicz_1982",
+        "pokolenie": 6,
+        "parentId": "waclaw_andrusikiewicz_1961",
+        "isMainLine": false,
+        "imie_nazwisko": "Karolina Andrusikiewicz",
+        "lata_zycia": "ur. 1982",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Córka Wacława (ur. 1961), pokolenie Feliksa",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "III RP",
+        "wezel_przekazu": "Gałąź Janusza i Adama",
+        "kontra_lub_luka": "Brak danych o ewentualnym nazwisku po mężu i dalszych losach"
+      },
+      {
+        "id": "andrzej_andrusikiewicz_1987",
+        "pokolenie": 6,
+        "parentId": "waclaw_andrusikiewicz_1961",
+        "isMainLine": false,
+        "imie_nazwisko": "Andrzej Andrusikiewicz",
+        "lata_zycia": "ur. 1987",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Syn Wacława (ur. 1961), pokolenie Feliksa",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "III RP",
+        "wezel_przekazu": "Gałąź Janusza i Adama",
+        "kontra_lub_luka": "Brak danych o losach i ewentualnym potomstwie"
+      },
+      {
+        "id": "katarzyna_andrusikiewicz_1990",
+        "pokolenie": 6,
+        "parentId": "tomasz_jakub_andrusikiewicz_1966",
+        "isMainLine": false,
+        "imie_nazwisko": "Katarzyna Andrusikiewicz",
+        "lata_zycia": "ur. 1990",
+        "malzonek": "",
+        "malzonek_dane": "",
+        "miejsca": "do uzupełnienia",
+        "domeny": "do uzupełnienia",
+        "dowody": "relacja rodzinna",
+        "etos": "do uzupełnienia",
+        "rezonans": "Córka Tomasza Jakuba (ur. 1966), pokolenie Feliksa",
+        "status_zrodlowy": "wymaga uzupełnienia",
+        "kontekst_srodowiska": "III RP",
+        "wezel_przekazu": "Gałąź Janusza i Adama",
+        "kontra_lub_luka": "Brak danych o ewentualnym nazwisku po mężu i dalszych losach"
+      }
+    ];
+
     const byId = Object.fromEntries(DATA.map(d => [d.id, d]));
     const genOrder = [6, 5, 4, 3, 2, 1, 0];
     const genLabels = {
-      6: 'Pok. 6 · Maja Tara, Feliks, Soraja i inni',
+      6: 'Pok. 6 · Maja Tara, Feliks, Joanna, Anna Noemi, Mali',
       5: 'Pok. 5 · Daniel, Rafał, Krzysztof i kuzyni',
       4: 'Pok. 4 · Jolanta i rodzeństwo',
       3: 'Pok. 3 · Kazimierz i Barbara',
       2: 'Pok. 2 · Jacek Obrochta i bliscy',
-      1: 'Pok. 1 · Roman Aleksander',
+      1: 'Pok. 1 · Roman Aleksander (+ Magdalena)',
       0: 'Pok. 0 · Jan Kanty'
     };
 
-    let mode = 'all', scale = 1, lastW = 1400, lastH = 1220;
+    let deviceMode = null; // 'desktop' | 'mobile'
+    let selectedId = null;
+    let mode = 'all', scale = 1, lastW = 1480, lastH = 1360;
+
+    function openDeviceGate() {
+      deviceGate.classList.remove('hidden');
+    }
+
+    function selectDevice(dev) {
+      deviceMode = dev;
+      deviceGate.classList.add('hidden');
+      if (dev === 'desktop') {
+        appRoot.classList.add('desktop-mode');
+        modeSub.textContent = 'Tryb: Przeglądarka — komputer · kliknij kartę, aby otworzyć panel boczny';
+      } else {
+        appRoot.classList.remove('desktop-mode');
+        closeDrawer();
+        modeSub.textContent = 'Tryb: Telefon / urządzenie mobilne · widok bez bocznego menu';
+      }
+      render();
+    }
+
+    function closeDrawer() {
+      selectedId = null;
+      sideDrawer.classList.remove('open');
+      render();
+    }
+
+    function openDrawerFor(person) {
+      if (deviceMode !== 'desktop') return;
+      selectedId = person.id;
+      drawerTitle.textContent = person.imie_nazwisko;
+      const spouseHtml = person.malzonek
+        ? `<div class="drawer-spouse-box">
+             <strong>⚭ Małżeństwo / Małżonek</strong>
+             <div>${escapeHtml(person.malzonek)}</div>
+             ${person.malzonek_dane ? `<div style="margin-top:4px;color:#5a645f;font-size:12px;">${escapeHtml(person.malzonek_dane)}</div>` : ''}
+           </div>`
+        : '';
+      const fields = [
+        ['Pokolenie', 'Pokolenie ' + person.pokolenie],
+        ['Lata życia', person.lata_zycia],
+        ['Miejsca', person.miejsca],
+        ['Domeny', person.domeny],
+        ['Status źródłowy', person.status_zrodlowy],
+        ['Rezonans / rola', person.rezonans],
+        ['Etos', person.etos],
+        ['Dowody / źródła', person.dowody],
+        ['Kontekst środowiska', person.kontekst_srodowiska],
+        ['Węzeł przekazu', person.wezel_przekazu],
+        ['Kontra lub luka', person.kontra_lub_luka],
+      ].filter(([, v]) => v && String(v).trim() !== '');
+
+      drawerBody.innerHTML =
+        `<div class="drawer-badge">ID: ${escapeHtml(person.id)}${person.isMainLine ? ' · Oś główna' : ''}</div>` +
+        spouseHtml +
+        fields.map(([lbl, val]) =>
+          `<div class="drawer-field"><div class="lbl">${escapeHtml(lbl)}</div><div class="val">${escapeHtml(val)}</div></div>`
+        ).join('');
+      sideDrawer.classList.add('open');
+      render();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function setMode(m) {
       mode = m;
@@ -571,13 +1049,17 @@
       if (fill) t.setAttribute('fill', fill);
       t.textContent = text; parent.appendChild(t);
     }
+    function cardHeightFor(p) {
+      return p.malzonek ? 136 : 104;
+    }
+
     function render() {
       const q = (searchInput.value || '').trim().toLowerCase();
       const nodes = mode === 'main' ? DATA.filter(d => d.isMainLine) : DATA;
       const vis = new Set(nodes.map(d => d.id));
-      const cardW = 224, cardH = 104, rowGap = 166, topPad = 44, leftPad = 215;
+      const cardW = 248, rowGap = 186, topPad = 40, leftPad = 235;
       const maxG = Math.max(...genOrder.map(g => nodes.filter(d => d.pokolenie === g).length), 1);
-      lastW = Math.max(1380, leftPad + maxG * (cardW + 20) + 30);
+      lastW = Math.max(1480, leftPad + maxG * (cardW + 18) + 30);
       lastH = topPad + genOrder.length * rowGap + 24;
       treeSvg.setAttribute('viewBox', `0 0 ${lastW} ${lastH}`);
       applyScale();
@@ -589,15 +1071,17 @@
           .filter(d => d.pokolenie === g)
           .sort((a, b) => (b.isMainLine ? 1 : 0) - (a.isMainLine ? 1 : 0) || a.imie_nazwisko.localeCompare(b.imie_nazwisko, 'pl'));
         const y = topPad + r * rowGap;
-        addText(treeSvg, 14, y + cardH / 2 + 4, 'node-gen', genLabels[g] || ('Pok. ' + g));
+        addText(treeSvg, 14, y + 54, 'node-gen', genLabels[g] || ('Pok. ' + g));
         const step = (lastW - leftPad - 20) / Math.max(grp.length, 1);
-        grp.forEach((p, i) => pos[p.id] = { x: leftPad + i * step + (step - cardW) / 2, y });
+        grp.forEach((p, i) => {
+          pos[p.id] = { x: leftPad + i * step + (step - cardW) / 2, y, h: cardHeightFor(p) };
+        });
       });
 
       nodes.forEach(p => {
         if (!p.parentId || !vis.has(p.parentId) || !pos[p.parentId] || !pos[p.id]) return;
         const x1 = pos[p.parentId].x + cardW / 2, y1 = pos[p.parentId].y;
-        const x2 = pos[p.id].x + cardW / 2, y2 = pos[p.id].y + cardH;
+        const x2 = pos[p.id].x + cardW / 2, y2 = pos[p.id].y + pos[p.id].h;
         const mid = (y1 + y2) / 2;
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`);
@@ -607,19 +1091,38 @@
 
       nodes.forEach(p => {
         const c = pos[p.id]; if (!c) return;
-        const dim = q && !`${p.imie_nazwisko} ${p.lata_zycia} ${p.miejsca} ${p.domeny} ${p.rezonans}`.toLowerCase().includes(q);
+        const searchable = `${p.imie_nazwisko} ${p.lata_zycia} ${p.miejsca} ${p.domeny} ${p.rezonans} ${p.malzonek} ${p.malzonek_dane}`.toLowerCase();
+        const dim = q && !searchable.includes(q);
+        const isSel = deviceMode === 'desktop' && selectedId === p.id;
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', `node-card ${p.isMainLine ? 'main' : ''} ${dim ? 'dim' : ''}`);
+        g.setAttribute('class', `node-card ${p.isMainLine ? 'main' : ''} ${isSel ? 'selected' : ''} ${dim ? 'dim' : ''}`);
         g.setAttribute('transform', `translate(${c.x},${c.y})`);
+        if (deviceMode === 'desktop') {
+          g.addEventListener('click', () => openDrawerFor(p));
+        }
+
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('width', cardW); rect.setAttribute('height', cardH); g.appendChild(rect);
+        rect.setAttribute('width', cardW); rect.setAttribute('height', c.h); g.appendChild(rect);
+
         const ok = p.status_zrodlowy.includes('potwierdzone');
-        addText(g, 10, 19, 'node-name', clipText(p.imie_nazwisko, 31));
-        addText(g, 10, 35, 'node-meta', 'Lata: ' + clipText(p.lata_zycia, 28));
-        addText(g, 10, 51, 'node-meta', 'Miejsca: ' + clipText(p.miejsca, 27));
-        addText(g, 10, 67, 'node-meta', 'Domeny: ' + clipText(p.domeny, 27));
-        addText(g, 10, 83, 'node-meta', 'Rola: ' + clipText(p.rezonans, 29));
-        addText(g, 10, 97, 'node-status', ok ? '● potwierdzone' : '◐ do weryfikacji', ok ? '#2d6a4f' : '#9c6615');
+        addText(g, 10, 19, 'node-name', clipText(p.imie_nazwisko, 34));
+        addText(g, 10, 35, 'node-meta', 'Lata: ' + clipText(p.lata_zycia, 32));
+        addText(g, 10, 50, 'node-meta', 'Miejsca: ' + clipText(p.miejsca, 30));
+        addText(g, 10, 65, 'node-meta', 'Domeny: ' + clipText(p.domeny, 30));
+        addText(g, 10, 80, 'node-meta', 'Rola: ' + clipText(p.rezonans, 33));
+
+        if (p.malzonek) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', 10); line.setAttribute('y1', 90);
+          line.setAttribute('x2', cardW - 10); line.setAttribute('y2', 90);
+          line.setAttribute('class', 'spouse-divider');
+          g.appendChild(line);
+          addText(g, 10, 104, 'node-spouse', '⚭ ' + clipText(p.malzonek, 34));
+          addText(g, 10, 118, 'node-spouse-meta', clipText(p.malzonek_dane, 38));
+          addText(g, 10, 130, 'node-status', ok ? '● potwierdzone' : '◐ do weryfikacji', ok ? '#2d6a4f' : '#9c6615');
+        } else {
+          addText(g, 10, 96, 'node-status', ok ? '● potwierdzone' : '◐ do weryfikacji', ok ? '#2d6a4f' : '#9c6615');
+        }
         treeSvg.appendChild(g);
       });
     }
@@ -628,7 +1131,7 @@
       const blob = new Blob([new XMLSerializer().serializeToString(treeSvg)], { type: 'image/svg+xml;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'rodowod_kulturowy_v6_drzewo_info.svg';
+      a.download = 'rodowod_kulturowy_v7_drzewo_malzonkowie.svg';
       a.click();
     }
 
